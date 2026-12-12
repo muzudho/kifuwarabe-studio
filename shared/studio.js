@@ -6,7 +6,7 @@ import { seekReplay } from './replay-navigation.js';
 import { boardDiagram, mountReplayControls, replayMoveLabel, replayStart, showReplayFrame, viewerKeyframes } from './commentary-player.js';
 import { replayBoardCopy, replayBoardHelp } from './replay-board-tools.js';
 
-export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle }) {
+export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle, example, sample: initialSample }) {
   const app = document.querySelector('[data-commentary-app]');
   const game = app.dataset.commentaryApp;
   const pageUrl = new URL(location.href);
@@ -17,7 +17,7 @@ export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle
   const desktop = matchMedia('(min-width: 1050px)');
   const exampleRecord = './example.' + format.toLowerCase();
   const exampleNotes = './example.md';
-  const exampleParams = new URLSearchParams({ kifu: exampleRecord, commentary: exampleNotes, teme: '1' });
+  const exampleParams = new URLSearchParams(example ?? { kifu: exampleRecord, commentary: exampleNotes, teme: '1' });
 
   app.innerHTML = `
   <section class="commentary-board-panel" aria-labelledby="board-title">
@@ -126,7 +126,7 @@ export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle
   const recordInput = get('record-input');
   const markdownInput = get('markdown-input');
   const shareStatus = get('commentary-share-status');
-  const sample = await loadSharedCommentary(new URL('?' + exampleParams, pageUrl)).catch(error => {
+  const sample = initialSample ?? await loadSharedCommentary(new URL('?' + exampleParams, pageUrl)).catch(error => {
     shareStatus.hidden = false;
     shareStatus.textContent = error.message;
     return { record: emptyRecord, notes: '# 棋譜の解説' };

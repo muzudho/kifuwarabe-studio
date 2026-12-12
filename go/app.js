@@ -1,5 +1,4 @@
 import { mountStudio } from '../shared/studio.js';
-import { parseStoneSgf } from '../shared/stone-sgf.js';
-const parseRecord = source => parseStoneSgf(source, 'go');
+import { gameOptions } from './config.js';
 
-await mountStudio({ format: "SGF", parseRecord, emptyRecord: "(;GM[1]SZ[19])" });
+await mountStudio(gameOptions);

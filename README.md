@@ -34,6 +34,14 @@ python3 -m http.server 8000 --bind 127.0.0.1
 ./shogi/?kifu=./example.csa&commentary=./example.md&teme=1
 ```
 
+## 既存のサイトに組み込む
+
+[Releases](https://github.com/muzudho/kifuwarabe-studio/releases) から使うバージョンの Source code (zip) をダウンロードして、静的ホストに解凍します。
+
+サイト独自の HTML を使う場合は、ゲーム別の `index.html` と同じ表示用要素を用意し、そのゲームの `config.js` と `shared/studio.js` を読み込んで `mountStudio(gameOptions)` を呼びます。サイト独自の棋譜や解説を例に使う場合は、`example` に `{ kifu, commentary, teme }` を渡せます。埋め込みの初期データを渡す場合は `sample` に `{ record, notes }` を指定します。
+
+記事に盤図を直接組み込む場合も、ゲーム別の `config.js` にある `parseRecord` と、`shared/commentary-board.js` などの盤図コンポーネントを同じ配布版から利用できます。
+
 ## ライセンス
 
 本体は [MIT ライセンス](LICENSE) です。同梱の [markdown-it と依存ライブラリー](shared/vendor/markdown-it.LICENSE.txt)、[chess.js](chess/vendor/chess-1.4.0-LICENSE.txt)、[Peggy](chess/vendor/peggy-4.2.0-LICENSE.txt) には各ファイルに記載した条件が適用されます。利用者が書いた解説の公開条件は著者が選べます。

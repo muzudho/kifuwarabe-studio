@@ -1,5 +1,4 @@
 import { mountStudio } from '../shared/studio.js';
-import { parseCsa as parseRecord } from './records.js';
-import { pieceStyle } from './piece-style.js';
+import { gameOptions } from './config.js';
 
-await mountStudio({ format: "CSA", parseRecord, emptyRecord: "PI\n+\n", pieceStyle });
+await mountStudio(gameOptions);
