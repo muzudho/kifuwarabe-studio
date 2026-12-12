@@ -176,20 +176,20 @@ export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle
     return selected()?.at[0] ?? current;
   }
 
-  function moveTo(step, link) {
+  function moveTo(step, motion) {
     if (current !== step) boardCopy.status.textContent = '';
     current = step;
-    paint(true, link);
+    paint(true, undefined, motion);
   }
 
   function moveLabel(step) {
     return replayMoveLabel(record.frames[step], icons ? pieceStyle.notation(record.frames[step].label) : undefined);
   }
 
-  function paint(reveal = false, link) {
+  function paint(reveal = false, link, motion) {
     activateNotes(current);
     const matches = notes.filter(note => note.steps.includes(current));
-    showReplayFrame(board, notes, current, link);
+    showReplayFrame(board, notes, current, link, motion);
     const label = moveLabel(current);
     get('move-label').textContent = label;
     slider?.setAttribute('aria-valuetext', label);

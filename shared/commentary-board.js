@@ -1,3 +1,4 @@
+import { createReplayMotion } from './replay-motion.js';
 import { createBoardGuide } from './board-guide.js?v=commentary';
 
 const chessGlyphs = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
@@ -144,10 +145,13 @@ export function mountCommentaryBoard(root, record, { icons = false, onPick, piec
     pickedPoint = index;
   }
 
+  const tokenSelector = shogi ? '.shogi-board-piece' : chess ? '.commentary-chess-piece' : '.commentary-stone';
+  const motion = createReplayMotion({ game, frames: record.frames, grid, cells, trays, handOrder: record.handOrder, tokenSelector });
   let previous;
-  function show(step, location) {
+  function show(step, location, { animate = false } = {}) {
     const current = record.frames[step];
     if (current !== previous) {
+      const playMotion = motion.prepare(step, animate);
       if (chess) {
         cells[previous?.from]?.classList.remove('chess-move-origin');
         cells[current.from]?.classList.add('chess-move-origin');
@@ -161,7 +165,7 @@ export function mountCommentaryBoard(root, record, { icons = false, onPick, piec
           : chess ? `${chessWhite ? '白' : '黒'}の${record.pieces[chessCode]}` : code === 'B' ? '黒石' : '白石') : '空';
         const { file, rank } = coordinates(index);
         (targets[index] ?? cell).setAttribute('aria-label', `${file}${rank} ${label}`);
-        cell.querySelector(shogi ? '.shogi-board-piece' : chess ? '.commentary-chess-piece' : '.commentary-stone')?.remove();
+        cell.querySelector(tokenSelector)?.remove();
         if (code) {
           const token = shogi ? piece(code) : chess
             ? element('span', `commentary-chess-piece${chessWhite ? ' chess-piece-light' : ''}`, chessGlyphs[chessCode] + '\uFE0E')
@@ -186,6 +190,7 @@ export function mountCommentaryBoard(root, record, { icons = false, onPick, piec
         if (!record.handOrder.some(code => current.hands[side][code])) row.append(element('span', 'shogi-hand-empty', '持ち駒なし'));
       }
       previous = current;
+      playMotion?.();
     }
     const point = location ? location.point : current.point ?? -1;
     guide(point, location);

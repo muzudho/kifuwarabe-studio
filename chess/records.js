@@ -8,7 +8,12 @@ const point = square => ranks.indexOf(square[1]) * files.length + files.indexOf(
 function frame(fen, label, move) {
   const board = [...fen.split(' ')[0].replaceAll('/', '')]
     .flatMap(token => /^[1-8]$/.test(token) ? Array(Number(token)).fill('') : [token]);
-  return { board, fen, label, point: move ? point(move.to) : null, from: move ? point(move.from) : null };
+  const kingSide = move?.flags.includes('k');
+  const queenSide = move?.flags.includes('q');
+  const rook = kingSide || queenSide
+    ? { from: point((kingSide ? 'h' : 'a') + move.from[1]), to: point((kingSide ? 'f' : 'd') + move.from[1]) }
+    : undefined;
+  return { board, fen, label, point: move ? point(move.to) : null, from: move ? point(move.from) : null, rook };
 }
 
 export function parseChessPgn(source) {

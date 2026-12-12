@@ -37,10 +37,10 @@ export function viewerKeyframes(model, max) {
   return replayKeyframes(commentaryKeyframes(model.pieces, max), { min: 0, max });
 }
 
-export function showReplayFrame(board, notes, current, link) {
+export function showReplayFrame(board, notes, current, link, motion) {
   const marked = link?.closest('[data-replay-file], [data-replay-rank]') ?? notes.find(note =>
     note.steps.includes(current) && (note.node.dataset.replayFile || note.node.dataset.replayRank))?.node;
-  board.show(current, marked && board.resolve(marked.dataset.replayFile, marked.dataset.replayRank));
+  board.show(current, marked && board.resolve(marked.dataset.replayFile, marked.dataset.replayRank), motion);
 }
 
 export function mountReplayControls(root, { current, max, marks, labelFor, copy, onMove }) {
@@ -57,7 +57,7 @@ export function mountReplayControls(root, { current, max, marks, labelFor, copy,
     button.type = 'button';
     button.textContent = text;
     button.setAttribute('aria-label', label);
-    button.addEventListener('click', () => seekReplay(slider, Number(slider.value) + delta));
+    button.addEventListener('click', () => seekReplay(slider, Number(slider.value) + delta, { animate: true }));
     return button;
   });
   const [back, forward] = buttons;
@@ -69,9 +69,18 @@ export function mountReplayControls(root, { current, max, marks, labelFor, copy,
     slider.setAttribute('aria-valuetext', labelFor(Number(slider.value)));
   };
   sync();
-  slider.addEventListener('input', () => {
+  let keyboardStep = false;
+  slider.addEventListener('keydown', event => {
+    keyboardStep = !event.repeat && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key);
+  });
+  slider.addEventListener('keyup', () => { keyboardStep = false; });
+  slider.addEventListener('blur', () => { keyboardStep = false; });
+  slider.addEventListener('pointerdown', () => { keyboardStep = false; });
+  slider.addEventListener('input', event => {
     sync();
-    onMove(Number(slider.value));
+    const animate = event.detail?.animate === true || (event.isTrusted && keyboardStep);
+    keyboardStep = false;
+    onMove(Number(slider.value), { animate });
   });
   return { slider, refreshMarks };
 }

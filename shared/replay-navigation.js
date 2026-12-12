@@ -31,9 +31,9 @@ export function referencedReplayKeyframes(figure) {
   return [...links].filter(link => link.hash === `#${figure.id}`).map(link => Number(link.dataset.replayPly));
 }
 
-export function seekReplay(input, step) {
+export function seekReplay(input, step, { animate = false } = {}) {
   input.value = String(step);
-  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.dispatchEvent(new CustomEvent('input', { bubbles: true, detail: { animate } }));
 }
 
 export function connectReplayLinks(article) {

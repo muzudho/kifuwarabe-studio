@@ -38,7 +38,7 @@ export function parseCsa(source) {
   let allInHand;
   let end = '';
   const lines = source.replace(/^\uFEFF/, '').split(/\r?\n/).flatMap(line => /^[N$']/.test(line.trimStart()) ? [line] : line.split(','));
-  const snapshot = (point, label) => ({ board: [...board], hands: { '+': { ...hands['+'] }, '-': { ...hands['-'] } }, point, label });
+  const snapshot = (point, label, from = null) => ({ board: [...board], hands: { '+': { ...hands['+'] }, '-': { ...hands['-'] } }, point, from, label });
   const addHand = (side, code, count) => {
     if (!handOrder.includes(code)) throw Error('持ち駒の駒種が無効です。');
     hands[side][code] = (hands[side][code] || 0) + count;
@@ -140,7 +140,7 @@ export function parseCsa(source) {
         board[fromIndex] = '';
       }
       board[point] = side + code;
-      frames.push(snapshot(point, `${frames.length}手目 ${side === '+' ? '▲' : '△'}${to[0]}${shogiRanks[Number(to[1]) - 1]}${csaPieces[code]}`));
+      frames.push(snapshot(point, `${frames.length}手目 ${side === '+' ? '▲' : '△'}${to[0]}${shogiRanks[Number(to[1]) - 1]}${csaPieces[code]}`, from === '00' ? null : csaIndex(from)));
       if (frames.length > maxMoves + 1) throw Error(`着手は${maxMoves}手まで読み込めます。`);
       turn = opponent(side);
     } catch (error) {
