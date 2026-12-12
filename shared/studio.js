@@ -1,4 +1,5 @@
 import { mountCommentaryBoard } from './commentary-board.js';
+import { connectPiecePreview } from './commentary-piece-preview.js';
 import { commentaryHeading, emptyPiece, headingNavigation, readCommentary, renderCommentary, replayKey, writeCommentary } from './commentary-markdown.js';
 import { decodeGameRecord, loadSharedCommentary, maxInput } from './commentary-shared-files.js';
 import { linkedPositionNotes, positionNotes } from './position-notes.js';
@@ -76,7 +77,13 @@ export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle
             <button type="button" id="clear-board">クリアー</button>
           </div>
         </section>
-        <div class="commentary-field"><textarea id="passage-text" aria-label="文章" rows="4" maxlength="20000"></textarea></div>
+        <div class="commentary-field commentary-passage-text">
+          <textarea id="passage-text" aria-label="文章" rows="4" maxlength="20000"></textarea>
+          <div class="commentary-passage-preview" id="passage-preview-overlay" aria-hidden="true" hidden>
+            <span></span>
+            <textarea readonly tabindex="-1"></textarea>
+          </div>
+        </div>
         <button type="button" id="insert-link" disabled>本文の前に手数リンクを挿入</button>
       </fieldset>
       <p id="field-status" class="commentary-warning" role="status"></p>
@@ -122,6 +129,7 @@ export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle
   const preview = get('commentary-preview');
   const editor = get('editor-panel');
   const textField = get('passage-text');
+  const refreshPiecePreview = connectPiecePreview(preview, get('passage-preview-overlay'), index => model.pieces[index]);
   const fields = get('passage-fields');
   const recordInput = get('record-input');
   const markdownInput = get('markdown-input');
@@ -229,6 +237,7 @@ export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle
     const piece = selected();
     preview.innerHTML = editorMode ? renderCommentary(model, piece, editorIds, endEditorId) : renderCommentary(model);
     if (icons) for (const notation of pieceStyle.prepareNotation(preview)) notation.node.textContent = notation.icons;
+    refreshPiecePreview();
     if (!reset) preview.scrollTop = scroll;
     notes = linkedPositionNotes(preview, replayKey);
     activateNotes = positionNotes(notes);
