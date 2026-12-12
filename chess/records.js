@@ -1,0 +1,32 @@
+import { Chess } from './vendor/chess-1.4.0.js';
+
+const files = [...'abcdefgh'];
+const ranks = [...'87654321'];
+const pieces = { k: 'キング', q: 'クイーン', r: 'ルーク', b: 'ビショップ', n: 'ナイト', p: 'ポーン' };
+const point = square => ranks.indexOf(square[1]) * files.length + files.indexOf(square[0]);
+
+function frame(fen, label, move) {
+  const board = [...fen.split(' ')[0].replaceAll('/', '')]
+    .flatMap(token => /^[1-8]$/.test(token) ? Array(Number(token)).fill('') : [token]);
+  return { board, fen, label, point: move ? point(move.to) : null, from: move ? point(move.from) : null };
+}
+
+export function parseChessPgn(source) {
+  const chess = new Chess();
+  try {
+    chess.loadPgn(source.replace(/^\uFEFF/, '').trim());
+  } catch (error) {
+    throw Error(`PGNを読み込めませんでした。 ${error.message}`);
+  }
+  const moves = chess.history({ verbose: true });
+  if (moves.length > 2000) throw Error('着手は2000手まで読み込めます。');
+  const headers = chess.getHeaders();
+  const initial = moves[0]?.before ?? chess.fen();
+  const frames = [frame(initial, '開始局面')];
+  for (const [index, move] of moves.entries()) {
+    const number = move.before.split(' ').at(-1);
+    const notation = move.color === 'w' ? `${number}.${move.san}` : `${number}...${move.san}`;
+    frames.push(frame(move.after, `${index + 1}手目 ${move.color === 'w' ? '白' : '黒'} ${notation}`, move));
+  }
+  return { game: 'chess', size: 8, files, ranks, pieces, frames, names: { w: headers.White, b: headers.Black } };
+}

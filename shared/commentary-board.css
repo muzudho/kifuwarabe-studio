@@ -1,0 +1,144 @@
+.commentary-go-frame {
+  --go-board-edge: 1px;
+  width: min(100%, 34rem);
+  display: grid;
+  grid-template-columns: 1.65rem minmax(0, 1fr);
+  grid-template-rows: auto 1.45rem;
+  margin-inline: auto;
+}
+.commentary-go-files, .commentary-go-ranks {
+  display: grid;
+  place-items: center;
+  font-size: clamp(.55rem, 1.4vw, .78rem);
+  font-weight: 750;
+  line-height: 1;
+}
+.commentary-go-files {
+  grid-area: 2 / 2;
+  grid-template-columns: repeat(var(--board-columns, var(--board-size)), minmax(0, 1fr));
+  padding-inline: var(--go-board-edge);
+}
+.commentary-go-ranks {
+  grid-area: 1 / 1;
+  grid-template-rows: repeat(var(--board-rows, var(--board-size)), minmax(0, 1fr));
+  min-height: 0;
+  padding-block: var(--go-board-edge);
+}
+:is(.commentary-go-files, .commentary-go-ranks) .board-guide-coordinate { padding-inline: .22em; }
+.commentary-go-grid {
+  grid-area: 1 / 2;
+  display: grid;
+  grid-template: repeat(var(--board-rows, var(--board-size)), minmax(0, 1fr)) / repeat(var(--board-columns, var(--board-size)), minmax(0, 1fr));
+  aspect-ratio: var(--board-columns, var(--board-size)) / var(--board-rows, var(--board-size));
+  position: relative;
+  background: #dfb879;
+  border-radius: 6px;
+  border: var(--go-board-edge) solid #9d743f;
+  box-shadow: inset 0 0 1.2rem #9d743f29;
+}
+.commentary-renju-frame .commentary-go-grid {
+  background: #e8be82;
+  border-color: #aa704f;
+  box-shadow: inset 0 0 1.2rem #ad734633;
+}
+.commentary-chess-frame { container-type: inline-size; }
+.commentary-chess-grid { overflow: hidden; border-color: #355b59; }
+.commentary-chess-square {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  background-color: #f5e8c9;
+}
+.commentary-chess-square[data-square-color="dark"] { background-color: #6e9b8a; }
+.commentary-chess-square.chess-move-origin { box-shadow: inset 0 0 0 2px #96632e; }
+.commentary-chess-grid:has(.board-guide-file)::before,
+.commentary-chess-grid:has(.board-guide-rank)::after {
+  content: '';
+  position: absolute;
+  --chess-guide-color: #a72b68;
+  z-index: 1;
+  pointer-events: none;
+}
+.commentary-chess-grid::before {
+  inset-block: 0;
+  left: var(--chess-guide-x);
+  transform: translateX(-50%);
+  border-left: 4px dashed var(--chess-guide-color);
+}
+.commentary-chess-grid::after {
+  inset-inline: 0;
+  top: var(--chess-guide-y);
+  transform: translateY(-50%);
+  border-top: 4px dashed var(--chess-guide-color);
+}
+.commentary-chess-piece {
+  position: relative;
+  z-index: 2;
+  font: 400 clamp(1rem, 9cqi, 3rem)/1 "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", serif;
+  color: #1a2635;
+  pointer-events: none;
+}
+.chess-piece-light {
+  color: #fff9ed;
+  -webkit-text-stroke: 1px #554938;
+  paint-order: stroke fill;
+}
+.commentary-go-grid .go-point { position: relative; display: grid; place-items: center; }
+.commentary-shogi-square { position: relative; }
+.commentary-go-grid .go-point::before, .commentary-go-grid .go-point::after { content: ''; position: absolute; background: #5e472a; }
+.commentary-go-grid .go-point::before { width: 100%; height: 1px; top: 50%; transform: translateY(-50%); }
+.commentary-go-grid .go-point::after { height: 100%; width: 1px; left: 50%; transform: translateX(-50%); }
+.commentary-go-grid .go-edge-left::before { left: 50%; width: 50%; }
+.commentary-go-grid .go-edge-right::before { right: 50%; width: 50%; }
+.commentary-go-grid .go-edge-top::after { top: 50%; height: 50%; }
+.commentary-go-grid .go-edge-bottom::after { bottom: 50%; height: 50%; }
+.commentary-go-grid .board-guide-file::after { background: #9e392b; width: 2px; }
+.commentary-go-grid .board-guide-rank::before { background: #9e392b; height: 2px; }
+.commentary-hoshi, .commentary-stone { position: relative; z-index: 1; aspect-ratio: 1; border-radius: 50%; }
+.commentary-hoshi { width: 16%; background: #5e472a; }
+.commentary-stone { position: absolute; width: 79%; box-shadow: 0 1px 2px #0005; }
+.stone-B { background: radial-gradient(circle at 34% 28%, #535550, #171915 62%); }
+.stone-W { background: radial-gradient(circle at 36% 28%, #fffefa, #ddd9cf 75%); border: 1px solid #938d81; }
+.commentary-go-grid .go-point.board-guide-destination { box-shadow: inset 0 0 0 2px #9e392b; border-radius: 50%; z-index: 2; }
+.commentary-hand { padding: .3rem .45rem; }
+.commentary-hand .shogi-hand-title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .76rem; }
+.commentary-hand-row { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .14rem; min-height: 30px; }
+.commentary-hand-slot { display: grid; position: relative; align-items: center; width: 100%; height: 30px; }
+.commentary-hand-slot > i { max-height: 26px; max-width: 29px; }
+.commentary-hand .shogi-hand-empty { font-size: .75rem; }
+
+.article-commentary-board .replay-board-toolbar { margin-top: .5rem; }
+[data-commentary-source] { display: none !important; }
+.article-board-adapter { min-width: 0; }
+.article-board-adapter .commentary-go-frame:has(.go-crop-edge) {
+  width: min(100%, calc(1.65rem + var(--board-columns) * 30px));
+}
+.commentary-go-grid .go-point { width: auto; height: auto; }
+.commentary-go-grid .go-crop-edge { inset: auto; }
+.commentary-go-grid .go-crop-left { inset: 0 auto 0 0; }
+.commentary-go-grid .go-crop-right { inset: 0 0 0 auto; }
+.commentary-go-grid .go-crop-top { inset: 0 0 auto 0; }
+.commentary-go-grid .go-crop-bottom { inset: auto 0 0 0; }
+.commentary-go-grid .go-candidate { min-width: 0; width: 90%; height: auto; font-size: min(.9rem, 3vw); line-height: 1; }
+.commentary-go-grid .go-pattern-symbol { width: 85%; height: auto; aspect-ratio: 1; }
+.commentary-stone.go-dead { box-shadow: none; border-color: transparent; }
+.commentary-stone.go-dead::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: #dfb87999;
+}
+.commentary-stone.go-dead::after {
+  content: '×';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #111;
+  font: 800 clamp(.45rem, 1.4vw, 1rem)/1 sans-serif;
+}
+.stone-B.go-dead::after { color: white; }
+.article-commentary-move { display: block; font-size: .9rem; font-weight: 700; }

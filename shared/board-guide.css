@@ -1,0 +1,30 @@
+.go-point.board-guide-file::after {
+  width: 2px;
+  left: calc(50% - 1px);
+  background: #aa413787;
+}
+.go-point.board-guide-rank::before {
+  height: 2px;
+  top: calc(50% - 1px);
+  background: #aa413787;
+}
+.board-guide-coordinate {
+  background: #f6d3ab;
+  color: #74251d;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px #af6745;
+  font-weight: 800;
+}
+.shogi-file-labels > .board-guide-coordinate,
+.shogi-rank-labels > .board-guide-coordinate { padding: .15em .35em; }
+
+:is(.shogi-static, #board) > :is(.board-guide-file, .board-guide-rank) {
+  background-image: linear-gradient(var(--guide-file, transparent), var(--guide-file, transparent)),
+                    linear-gradient(var(--guide-rank, transparent), var(--guide-rank, transparent));
+  background-size: 2px 100%, 100% 2px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+:is(.shogi-static, #board) > .board-guide-file { --guide-file: #aa413777; }
+:is(.shogi-static, #board) > .board-guide-rank { --guide-rank: #aa413777; }
+:is(.shogi-static, #board) > .board-guide-destination { box-shadow: inset 0 0 0 2px #9c3532; }

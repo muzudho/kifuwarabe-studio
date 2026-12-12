@@ -1,0 +1,215 @@
+@import url("../shared/position-notes.css");
+@import url("../shared/replay-navigation.css");
+@import url("../shared/replay-board-tools.css");
+
+.shogi-static .white,#board .white{position:static;width:auto;height:auto;border-radius:0;box-shadow:none;background:none;transform:none}
+.shogi-static>span>i,#board>div>span,.shogi-hand-piece{display:flex;align-items:center;justify-content:center;width:78%;height:88%;max-width:2.6em;aspect-ratio:4/5;color:#30200e;font-family:"Yu Mincho","Noto Serif JP",serif;font-style:normal;font-weight:bold;line-height:1;box-shadow:none;border-radius:0}
+.shogi-static>span>i.white,#board>div>span.white{width:78%;height:88%}
+:is(.shogi-static>span>i,#board>div>span,.shogi-hand-piece).shogi-board-piece {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  padding-bottom: min(3px, .1em);
+  background: transparent;
+  filter: drop-shadow(var(--shogi-shadow-offset, .5px 1.5px) .9px rgb(65 35 13 / 48%));
+}
+.shogi-board-piece::before, .shogi-board-piece::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+/* The face and side meet at the tip. Only the broad heel has full thickness. */
+.shogi-board-piece::before {
+  clip-path: polygon(50% 0, 86% 17%, 100% 100%, 0 100%, 14% 17%);
+  background: var(--shogi-piece-heel, #b67d36);
+}
+.shogi-board-piece::after {
+  clip-path: polygon(50% 0, 86% 17%, 97% 90%, 3% 90%, 14% 17%);
+  background: var(--shogi-piece-face, #f4ce86);
+}
+.shogi-board-piece.white, .shogi-hand-tray[data-side="white"] .shogi-board-piece {
+  transform: rotate(180deg);
+  --shogi-shadow-offset: -.5px -1.5px;
+}
+.shogi-static>span>i.shogi-promoted,#board>div>span.shogi-promoted{color:#b93622}
+.shogi-hand-piece.shogi-promoted{color:#b93622}
+.shogi-static i svg,#board>div>span svg,.shogi-hand-piece svg{width:86%;height:86%;display:block}
+.shogi-static>span>i.shogi-major,#board>div>span.shogi-major{width:90%;height:96%}
+.shogi-static i.shogi-icon-mode svg,#board>div>span.shogi-icon-mode svg,.shogi-hand-piece.shogi-icon-mode svg{width:100%;height:100%}
+.shogi-board-piece.shogi-icon-mode {
+  --shogi-piece-face: #fff3da;
+  --shogi-piece-heel: #b69260;
+  --shogi-icon-ink: #172c39;
+  --shogi-icon-promotion: #a42f23;
+  --shogi-icon-guide: #08665b;
+}
+.shogi-board-piece.shogi-icon-mode.white,
+.shogi-hand-tray[data-side="white"] .shogi-board-piece.shogi-icon-mode {
+  --shogi-piece-face: #343e47;
+  --shogi-piece-heel: #19232b;
+  --shogi-icon-ink: #fff3da;
+  --shogi-icon-promotion: #ff9e8b;
+  --shogi-icon-guide: #a1e6d6;
+}
+.shogi-icon-mode :is(.main-icon, .origin-icon) { fill: var(--shogi-icon-ink); }
+.shogi-icon-mode.shogi-promoted .main-icon { fill: var(--shogi-icon-promotion); }
+.shogi-icon-mode .movement-guide { fill: var(--shogi-icon-guide); stroke: var(--shogi-icon-guide); }
+.shogi-icon-mode .icon-cutout-fill { fill: var(--shogi-piece-face); }
+.shogi-icon-mode .icon-cutout-stroke { stroke: var(--shogi-piece-face); }
+.movement-guide .move-dot{stroke:none}.movement-guide .move-bar,.movement-guide .move-jump{fill:none;stroke-width:3;stroke-linecap:round}.movement-guide .move-jump{stroke-width:3.5}
+.shogi-move-legend{max-width:540px;font-size:12px;line-height:1.8;color:#385b54}
+.shogi-piece-switch{display:flex;gap:6px;margin:16px 0;padding:5px;width:max-content;border:1px solid #bba785;border-radius:10px;background:#f7eedf}
+.shogi-piece-switch button{display:flex;align-items:center;justify-content:center;width:48px;height:48px;padding:7px;border:2px solid transparent;border-radius:7px;background:transparent;color:#30200e;font:bold 27px serif;cursor:pointer}
+.shogi-piece-switch button svg{width:30px;height:34px}.shogi-piece-switch button[aria-pressed="true"]{background:#f4ce86;border-color:#19634e}.shogi-piece-switch button:focus-visible{outline:3px solid #19634e;outline-offset:2px}
+.shogi-hand-tray {
+  box-sizing: border-box;
+  inline-size: min(100%, 22rem);
+  padding: .55rem clamp(.4rem, 2.6vw, .85rem);
+  margin: 12px 0;
+  background: #dfb984;
+  border: 2px solid #87633c;
+  border-radius: 6px;
+  color: #30200e;
+}
+.shogi-hand-title { display: block; font-size: .875rem; font-weight: 700; margin-bottom: .3rem; }
+.shogi-hand-items {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(1px, .5vw, 4px);
+  block-size: 44px;
+}
+.shogi-hand-item { position: relative; display: grid; place-items: center; min-inline-size: 0; }
+.shogi-hand-piece { width: min(100%, 32px); height: auto; max-height: 40px; font-size: 21px; }
+.shogi-hand-tray[data-side="white"] .shogi-hand-piece { transform: rotate(180deg); }
+.shogi-hand-count {
+  position: absolute;
+  inset-inline-end: -.1rem;
+  inset-block-end: 0;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  max-inline-size: 100%;
+  z-index: 2;
+  color: #172c39;
+  filter: drop-shadow(.65px 0 #fff) drop-shadow(-.65px 0 #fff)
+    drop-shadow(0 .65px #fff) drop-shadow(0 -.65px #fff);
+  pointer-events: none;
+}
+.shogi-hand-tray[data-side="white"] .shogi-hand-count {
+  inset-block-start: 0;
+  inset-block-end: auto;
+}
+.shogi-hand-count svg { display: block; min-inline-size: 0; inline-size: auto; block-size: clamp(.6rem, 3vw, .75rem); overflow: hidden; }
+.shogi-hand-empty { position: absolute; inset: 0; align-content: center; font-size: .875rem; }
+.shogi-static { max-width: 540px; }
+figure { margin-inline: 0; }
+.shogi-static {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-rows: repeat(9, minmax(0, 1fr));
+  width: min(100%, 27rem);
+  aspect-ratio: 24 / 25;
+  background: #dfb86e;
+  border: 2px solid #72562a;
+}
+.shogi-static > span[role="cell"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  border: 1px solid #927240;
+  font-size: clamp(13px, 4vw, 25px);
+}
+.shogi-hand-title { overflow-wrap: anywhere; }
+.shogi-hand-title-full {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.shogi-board-frame {
+  --shogi-board-width: 27rem;
+  --shogi-axis-size: 1.45rem;
+  --shogi-cut-width: min(10px, 3vw);
+  --shogi-file-tracks: repeat(9, minmax(0, 1fr));
+  --shogi-rank-tracks: repeat(9, minmax(0, 1fr));
+  display: grid;
+  grid-template-columns: var(--shogi-axis-size) minmax(0, 1fr) var(--shogi-axis-size);
+  grid-template-rows: auto var(--shogi-axis-size) auto auto;
+  width: min(100%, calc(var(--shogi-board-width) + 2 * var(--shogi-axis-size)));
+  margin-inline: auto;
+}
+.shogi-board-frame--replay { --shogi-board-width: 540px; }
+.shogi-board-frame > .shogi-board-hand {
+  justify-self: start;
+  width: min(100%, 22rem);
+  max-width: 100%;
+  margin: 0;
+}
+.shogi-board-frame > .shogi-board-hand--white {
+  grid-area: 1 / 2;
+  margin-bottom: .35rem;
+}
+.shogi-board-frame > .shogi-board-hand--black {
+  grid-area: 4 / 2;
+  justify-self: end;
+  margin-top: .75rem;
+}
+.shogi-board-hand > .shogi-hand-tray { margin: 0; }
+.shogi-board-frame > .shogi-static, .shogi-board-frame > #board {
+  grid-area: 3 / 2;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  aspect-ratio: 24 / 25;
+  grid-template: repeat(9, minmax(0, 1fr)) / repeat(9, minmax(0, 1fr));
+}
+.shogi-board-frame > #board > div { aspect-ratio: auto; min-width: 0; }
+.shogi-file-labels, .shogi-rank-labels {
+  display: grid;
+  place-items: center;
+  font-size: .875rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #4b3824;
+}
+.shogi-file-labels { grid-area: 2 / 2; grid-template-columns: var(--shogi-file-tracks); padding-inline: 2px; }
+.shogi-rank-labels { grid-area: 3 / 3; grid-template-rows: var(--shogi-rank-tracks); padding-block: 2px; }
+.shogi-static[data-shogi-cropped] > span[hidden] { display: none; }
+.shogi-cut { z-index: 1; pointer-events: none; background-color: #f4ce86; }
+.shogi-cut-column {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='24' viewBox='0 0 12 24'%3E%3Cpath d='M3 0 Q-1 6 3 12 T3 24 M9 0 Q5 6 9 12 T9 24' fill='none' stroke='%2372472c' stroke-width='1.7'/%3E%3C/svg%3E");
+  background-size: 100% 20px;
+  background-repeat: repeat-y;
+}
+.shogi-cut-row {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' viewBox='0 0 24 12'%3E%3Cpath d='M0 3 Q6 -1 12 3 T24 3 M0 9 Q6 5 12 9 T24 9' fill='none' stroke='%2372472c' stroke-width='1.7'/%3E%3C/svg%3E");
+  background-size: 20px 100%;
+  background-repeat: repeat-x;
+}
+.shogi-crop-note { font-size: .9rem; color: #68462d; }
+
+.shogi-lesson-seek {
+  width: min(100%, 27rem);
+  margin: .65rem auto;
+}
+.shogi-lesson-seek + .replay-board-help { width: min(100%, 27rem); margin-inline: auto; }
+.shogi-lesson-seek button {
+  min-height: 44px;
+  font: inherit;
+  border: 1px solid #91b4a5;
+  border-radius: 5px;
+  color: #164f46;
+  background: #eef5ef;
+  cursor: pointer;
+}
+.shogi-lesson-seek button:disabled { opacity: .45; cursor: default; }
+.shogi-lesson-seek input { min-width: 0; height: 44px; margin: 0; accent-color: #176b59; }
+.shogi-lesson-seek label > input { display: block; width: 100%; }
+.shogi-lesson-seek output { grid-column: 1 / -1; font-size: .9rem; color: #4d595d; }
+@media print { .shogi-lesson-seek { display: none; } }

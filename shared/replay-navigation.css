@@ -1,0 +1,68 @@
+.replay-navigation {
+  display: flex;
+  gap: 4px;
+}
+.replay-navigation > button {
+  box-sizing: border-box;
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: .9rem;
+}
+.replay-jump:disabled { opacity: .45; cursor: default; }
+
+.replay-seek { min-width: 0; }
+.replay-seek input { display: block; width: 100%; }
+.replay-seek #seek { max-width: none; }
+.replay-marks {
+  position: relative;
+  height: 27px;
+  margin: -7px 12px 0;
+  pointer-events: none;
+}
+.replay-marks > button.replay-mark {
+  position: absolute;
+  left: var(--position);
+  top: 0;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 0;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.replay-marks > .replay-mark::before {
+  content: '';
+  width: 13px;
+  height: 13px;
+  box-sizing: border-box;
+  border: 1px solid #614515;
+  border-radius: 1px;
+  background: #ffdc72;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.replay-marks > .replay-mark[aria-current="step"] { outline: none; }
+.replay-marks > .replay-mark[aria-current="step"]::before { background: #176b59; border-color: #104639; }
+.replay-marks > .replay-mark:hover::before { box-shadow: 0 0 0 2px #9bc8b5; }
+.replay-marks > .replay-mark:focus-visible { outline: 2px solid #176b59; z-index: 2; }
+
+:is(.replay-ply-link, a[data-replay-ply]) {
+  color: #13564a;
+  font-family: system-ui, sans-serif;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: .18em;
+  white-space: nowrap;
+}
+:is(.replay-ply-link, a[data-replay-ply]):is(:hover, :focus-visible) { color: #10463b; background: #d9eff8; }
