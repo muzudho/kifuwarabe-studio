@@ -46,4 +46,6 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 本体は [MIT ライセンス](LICENSE) です。同梱の [markdown-it と依存ライブラリー](shared/vendor/markdown-it.LICENSE.txt)、[chess.js](chess/vendor/chess-1.4.0-LICENSE.txt)、[Peggy](chess/vendor/peggy-4.2.0-LICENSE.txt) には各ファイルに記載した条件が適用されます。利用者が書いた解説の公開条件は著者が選べます。
 
+各ゲームの `img/title.png` は CC BY 4.0 です。クレジット表記は muzudho（AI-assisted）。再利用時の表記例は [チェス](chess/img/ATTRIBUTION.html)、[囲碁](go/img/ATTRIBUTION.html)、[連珠](renju/img/ATTRIBUTION.html)、[将棋](shogi/img/ATTRIBUTION.html) の各クレジットページにあります。
+
 [ワラベンチャー](https://warabenture.com/) の棋譜・解説エディターをベースにしています。
