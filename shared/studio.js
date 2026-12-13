@@ -46,6 +46,44 @@ export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle
       <a id="open-commentary-reader" class="commentary-view-link commentary-view-link--read" href="./" hidden>記事表示</a>
     </div>
     <div class="commentary-editor-body">
+      <section class="commentary-editor-group" aria-labelledby="commentary-files-title">
+        <h3 class="commentary-editor-group-title" id="commentary-files-title">棋譜と解説のファイル</h3>
+        <details class="commentary-publishing-help">
+          <summary>公開の仕方</summary>
+          <ol>
+            <li>棋譜（${format}）と、［Markdownを保存］で保存した解説を、公開できる場所に置きます。</li>
+            <li>このページのURLに <code>kifu</code> と <code>commentary</code> を付け、２つのファイルのURLを渡して共有します。</li>
+          </ol>
+          <p>同じサイトにファイルを置いた場合の例</p>
+          <p><code>?kifu=${exampleRecord}&amp;commentary=./example.md&amp;teme=1</code></p>
+          <p><code>&amp;teme=4</code> を付けると４手目から開きます。<code>teme=0</code> は開始局面です。棋譜にない手数を指定した場合は、通常の初期局面を表示します。</p>
+          ${isShogi ? '<p>駒表示は <code>&amp;piece=shogi</code> で漢字、<code>&amp;piece=chess</code> でアイコンを指定できます。</p>' : ''}
+          <p><a href="?${exampleParams.toString().replaceAll('&', '&amp;')}" target="_blank" rel="noopener">動く共有URLを見てみる</a></p>
+          <p>閲覧用のURLに <code>&amp;mode=editor</code> を足すと、同じファイルを編集画面で開けます。ファイルのURLに <code>&amp;</code> や <code>#</code> がある場合は、値をURLエンコードしてください。</p>
+          <p>別サイトのファイルには、ブラウザーからの読み込み許可（CORS）が必要です。</p>
+        </details>
+        <details>
+          <summary>棋譜を入れ替える（${format}）</summary>
+          ${isRenju ? '<p>連珠のSGF（GM[4]、15路）を読み込めます。</p>' : isChess ? '<p>標準チェスのPGNを１局読み込み、主変化を再生します。白と黒の着手をそれぞれ１手として数えます。</p>' : ''}
+          <label class="commentary-field">棋譜テキスト<textarea id="record-input" rows="7" maxlength="${maxInput}" spellcheck="false"></textarea></label>
+          <label class="commentary-field">ファイルから開く<input id="record-file" type="file" accept=".${format.toLowerCase()},.txt,text/plain"></label>
+          <div class="commentary-actions">
+            <button type="button" id="load-record">この棋譜を読み込む</button>
+            <button type="button" id="sample-record">サンプル棋譜</button>
+          </div>
+          <p id="record-status" class="commentary-message" role="status"></p>
+        </details>
+        <details>
+          <summary>解説Markdownの読み込み・書き出し</summary>
+          <label class="commentary-field">解説Markdown<textarea id="markdown-input" rows="7" maxlength="${maxInput}" spellcheck="false"></textarea></label>
+          <div class="commentary-actions">
+            <button type="button" id="load-markdown">この解説を読み込む</button>
+            <button type="button" id="copy-markdown">現在の解説をコピー</button>
+            <button type="button" id="download-markdown">Markdownを保存</button>
+          </div>
+          <p id="markdown-status" class="commentary-message" role="status"></p>
+        </details>
+      </section>
       <section class="commentary-editor-group commentary-editor-group--title" aria-labelledby="article-title-label">
         <label class="commentary-field">
           <span class="commentary-editor-group-title" id="article-title-label">記事タイトル</span>
@@ -87,41 +125,6 @@ export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle
         <button type="button" id="insert-link" disabled>本文の前に手数リンクを挿入</button>
       </fieldset>
       <p id="field-status" class="commentary-warning" role="status"></p>
-      <details>
-        <summary>棋譜を入れ替える（${format}）</summary>
-        ${isRenju ? '<p>連珠のSGF（GM[4]、15路）を読み込めます。</p>' : isChess ? '<p>標準チェスのPGNを１局読み込み、主変化を再生します。白と黒の着手をそれぞれ１手として数えます。</p>' : ''}
-        <label class="commentary-field">棋譜テキスト<textarea id="record-input" rows="7" maxlength="${maxInput}" spellcheck="false"></textarea></label>
-        <label class="commentary-field">ファイルから開く<input id="record-file" type="file" accept=".${format.toLowerCase()},.txt,text/plain"></label>
-        <div class="commentary-actions">
-          <button type="button" id="load-record">この棋譜を読み込む</button>
-          <button type="button" id="sample-record">サンプル棋譜</button>
-        </div>
-        <p id="record-status" class="commentary-message" role="status"></p>
-      </details>
-      <details>
-        <summary>解説Markdownの読み込み・書き出し</summary>
-        <label class="commentary-field">解説Markdown<textarea id="markdown-input" rows="7" maxlength="${maxInput}" spellcheck="false"></textarea></label>
-        <div class="commentary-actions">
-          <button type="button" id="load-markdown">この解説を読み込む</button>
-          <button type="button" id="copy-markdown">現在の解説をコピー</button>
-          <button type="button" id="download-markdown">Markdownを保存</button>
-        </div>
-        <p id="markdown-status" class="commentary-message" role="status"></p>
-      </details>
-      <details class="commentary-publishing-help">
-        <summary>公開の仕方</summary>
-        <ol>
-          <li>棋譜（${format}）と、［Markdownを保存］で保存した解説を、公開できる場所に置きます。</li>
-          <li>このページのURLに <code>kifu</code> と <code>commentary</code> を付け、２つのファイルのURLを渡して共有します。</li>
-        </ol>
-        <p>同じサイトにファイルを置いた場合の例</p>
-        <p><code>?kifu=${exampleRecord}&amp;commentary=./example.md&amp;teme=1</code></p>
-        <p><code>&amp;teme=4</code> を付けると４手目から開きます。<code>teme=0</code> は開始局面です。棋譜にない手数を指定した場合は、通常の初期局面を表示します。</p>
-        ${isShogi ? '<p>駒表示は <code>&amp;piece=shogi</code> で漢字、<code>&amp;piece=chess</code> でアイコンを指定できます。</p>' : ''}
-        <p><a href="?${exampleParams.toString().replaceAll('&', '&amp;')}" target="_blank" rel="noopener">動く共有URLを見てみる</a></p>
-        <p>閲覧用のURLに <code>&amp;mode=editor</code> を足すと、同じファイルを編集画面で開けます。ファイルのURLに <code>&amp;</code> や <code>#</code> がある場合は、値をURLエンコードしてください。</p>
-        <p>別サイトのファイルには、ブラウザーからの読み込み許可（CORS）が必要です。</p>
-      </details>
     </div>
   </section>`;
 
