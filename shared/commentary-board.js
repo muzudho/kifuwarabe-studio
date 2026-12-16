@@ -1,5 +1,5 @@
 import { createReplayMotion } from './replay-motion.js';
-import { createBoardGuide } from './board-guide.js?v=commentary';
+import { createBoardGuide, createReplayGuideLines } from './board-guide.js?v=replay-move-guide';
 
 const chessGlyphs = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
 
@@ -108,7 +108,8 @@ export function mountCommentaryBoard(root, record, { icons = false, onPick, piec
     }
   }
   root.replaceChildren(frame);
-  const guide = createBoardGuide({ cells, columns, files: fileLabels, ranks: rankLabels });
+  const guide = createBoardGuide({ cells, columns, files: fileLabels, ranks: rankLabels, crossLines: false });
+  const guideLines = createReplayGuideLines(grid, { columns, rows, pieces: shogi || chess });
 
   function piece(code) {
     const label = record.pieces[code.slice(1)];
@@ -152,10 +153,6 @@ export function mountCommentaryBoard(root, record, { icons = false, onPick, piec
     const current = record.frames[step];
     if (current !== previous) {
       const playMotion = motion.prepare(step, animate);
-      if (chess) {
-        cells[previous?.from]?.classList.remove('chess-move-origin');
-        cells[current.from]?.classList.add('chess-move-origin');
-      }
       for (const [index, cell] of cells.entries()) {
         const code = current.board[index];
         if (previous && code === previous.board[index]) continue;
@@ -194,12 +191,7 @@ export function mountCommentaryBoard(root, record, { icons = false, onPick, piec
     }
     const point = location ? location.point : current.point ?? -1;
     guide(point, location);
-    if (chess) {
-      const file = location?.file ?? point % columns;
-      const rank = location?.rank ?? Math.floor(point / columns);
-      grid.style.setProperty('--chess-guide-x', `${100 * (file + 0.5) / columns}%`);
-      grid.style.setProperty('--chess-guide-y', `${100 * (rank + 0.5) / rows}%`);
-    }
+    guideLines(current, point, location);
   }
   return { frame, grid, cells, resolve, coordinates, selectPoint, show };
 }

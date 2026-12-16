@@ -52,26 +52,24 @@
   background-color: #f5e8c9;
 }
 .commentary-chess-square[data-square-color="dark"] { background-color: #6e9b8a; }
-.commentary-chess-square.chess-move-origin { box-shadow: inset 0 0 0 2px #96632e; }
-.commentary-chess-grid:has(.board-guide-file)::before,
-.commentary-chess-grid:has(.board-guide-rank)::after {
-  content: '';
+.shogi-static:has(> .replay-guide-lines) { position: relative; }
+.replay-guide-lines {
   position: absolute;
-  --chess-guide-color: #a72b68;
-  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
   pointer-events: none;
+  fill: none;
+  stroke: #a72b68;
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
-.commentary-chess-grid::before {
-  inset-block: 0;
-  left: var(--chess-guide-x);
-  transform: translateX(-50%);
-  border-left: 4px dashed var(--chess-guide-color);
-}
-.commentary-chess-grid::after {
-  inset-inline: 0;
-  top: var(--chess-guide-y);
-  transform: translateY(-50%);
-  border-top: 4px dashed var(--chess-guide-color);
+.replay-guide-dashed { stroke-dasharray: 5px 4px; }
+.commentary-go-grid:not(.commentary-chess-grid) > .replay-guide-lines { z-index: 1; }
+.commentary-go-grid:not(.commentary-chess-grid) .commentary-stone { z-index: 2; }
+:is(.commentary-chess-grid, .shogi-static:has(> .replay-guide-lines)) > .board-guide-destination {
+  box-shadow: inset 0 0 0 3px #a72b68;
 }
 .commentary-chess-piece {
   position: relative;
@@ -94,8 +92,6 @@
 .commentary-go-grid .go-edge-right::before { right: 50%; width: 50%; }
 .commentary-go-grid .go-edge-top::after { top: 50%; height: 50%; }
 .commentary-go-grid .go-edge-bottom::after { bottom: 50%; height: 50%; }
-.commentary-go-grid .board-guide-file::after { background: #9e392b; width: 2px; }
-.commentary-go-grid .board-guide-rank::before { background: #9e392b; height: 2px; }
 .commentary-hoshi, .commentary-stone { position: relative; z-index: 1; aspect-ratio: 1; border-radius: 50%; }
 .commentary-hoshi { width: 16%; background: #5e472a; }
 .commentary-stone { position: absolute; width: 79%; box-shadow: 0 1px 2px #0005; }
