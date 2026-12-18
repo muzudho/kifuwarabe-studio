@@ -130,6 +130,7 @@ export function parseStoneSgf(source, game) {
       }
     }
     const frame = { board: [...board], point: target, label: target === null ? label + ' パス' : `${label} ${files[target % size]}${ranks[Math.floor(target / size)]}` };
+    if (target === null) frame.pass = color;
     const remaining = recordedSeconds(node.get(black ? 'BL' : 'WL')?.[0]);
     if (remaining !== undefined) {
       frame.remainingSeconds = remaining;

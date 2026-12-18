@@ -1,5 +1,6 @@
 import { createReplayMotion } from './replay-motion.js';
 import { createBoardGuide, createReplayGuideLines } from './board-guide.js?v=replay-move-guide';
+import { createPassNotice } from './pass-notice.js';
 
 const chessGlyphs = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
 
@@ -110,6 +111,7 @@ export function mountCommentaryBoard(root, record, { icons = false, onPick, piec
   root.replaceChildren(frame);
   const guide = createBoardGuide({ cells, columns, files: fileLabels, ranks: rankLabels, crossLines: false });
   const guideLines = createReplayGuideLines(grid, { columns, rows, pieces: shogi || chess });
+  const passNotice = !shogi && !chess ? createPassNotice(grid) : null;
 
   function piece(code) {
     const label = record.pieces[code.slice(1)];
@@ -192,6 +194,7 @@ export function mountCommentaryBoard(root, record, { icons = false, onPick, piec
     const point = location ? location.point : current.point ?? -1;
     guide(point, location);
     guideLines(current, point, location);
+    passNotice?.(current.pass);
   }
   return { frame, grid, cells, resolve, coordinates, selectPoint, show };
 }
