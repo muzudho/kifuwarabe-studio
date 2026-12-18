@@ -235,8 +235,23 @@ main { margin-block: 1rem 2.5rem; }
   border: 1px solid var(--line);
   border-radius: 8px;
 }
-.commentary-editor-group--title { background: #f4efe2; border-color: #dbcfb7; }
 .commentary-editor-group--add { background: #edf1e7; }
+.commentary-placement .commentary-editor-section-content > .commentary-heading-toggle { margin-block: .45rem; }
+.placement-settings { display: grid; gap: .45rem; }
+.placement-settings fieldset { min-width: 0; margin: 0; padding: .45rem; border: 1px solid var(--line); border-radius: 6px; }
+.placement-settings legend { font-size: .78rem; font-weight: 700; }
+.placement-layer:has(input[name="placement-tool"]:checked) { border-color: var(--green); background: #f8fbf5; }
+.placement-tool { display: flex; flex-wrap: wrap; gap: .3rem .7rem; }
+.placement-tool label { display: inline-flex; align-items: center; gap: .25rem; font-size: .85rem; }
+.placement-layer-settings { margin-top: .5rem; }
+.placement-layer-settings > .commentary-heading-toggle { margin-top: .35rem; }
+.placement-layer-settings select { min-width: 0; width: 100%; border: 1px solid #b2bcae; border-radius: 6px; padding: .42rem .45rem; background: #fffcf4; color: var(--ink); font: inherit; }
+.placement-marker-active { touch-action: none; }
+.placement-marker-active .commentary-board-target { cursor: crosshair; }
+.placement-label-control { display: flex; align-items: stretch; min-width: 0; }
+.placement-alpha-stepper { display: grid; grid-template-rows: repeat(2, 1fr); flex: 0 0 2rem; }
+.placement-alpha-stepper button { padding: 0; border-radius: 3px; font-size: .65rem; min-height: 18px; line-height: 1; }
+.commentary-placement .commentary-message { margin-bottom: 0; }
 .commentary-editor-group-title {
   display: block;
   margin: 0;
@@ -315,6 +330,25 @@ main { margin-block: 1rem 2.5rem; }
 .commentary-editor-body details { border-top: 1px solid var(--line); padding-block: .5rem; }
 .commentary-editor-body details > :not(summary) { margin-top: .45rem; }
 .commentary-editor-body summary { cursor: pointer; font-size: .85rem; font-weight: 700; }
+.commentary-editor-body > .commentary-editor-major {
+  padding: .65rem .7rem;
+  border: 1px solid var(--line);
+  background: #f8fbf5;
+}
+.commentary-editor-body > .commentary-editor-major > summary {
+  display: list-item;
+  font-size: .95rem;
+  font-weight: 750;
+  color: var(--ink);
+}
+.commentary-editor-major > summary::marker { color: var(--green); }
+.commentary-editor-major > .commentary-editor-section-content { margin-block-start: .65rem; }
+#commentary-files-section > .commentary-editor-section-content {
+  margin-inline-start: .35rem;
+  padding-inline-start: .65rem;
+  border-inline-start: 2px solid #b8cbbd;
+}
+#commentary-files-section > .commentary-editor-section-content > details:first-child { border-top: 0; padding-block-start: .15rem; }
 .commentary-publishing-help { font-size: .82rem; line-height: 1.6; overflow-wrap: anywhere; }
 .commentary-publishing-help ol { padding-inline-start: 1.3rem; }
 .commentary-publishing-help code { background: #f1eee0; }

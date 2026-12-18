@@ -3,6 +3,7 @@ import { createBoardGuide, createReplayGuideLines } from './board-guide.js?v=rep
 import { createPassNotice } from './pass-notice.js';
 
 const chessGlyphs = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+const markerNames = { pink: '桃色', yellow: '黄色', lime: '黄緑', cyan: '水色' };
 
 function element(tag, className, content) {
   const node = document.createElement(tag);
@@ -148,6 +149,20 @@ export function mountCommentaryBoard(root, record, { icons = false, onPick, piec
     pickedPoint = index;
   }
 
+  function setBackgroundMarker(index, color) {
+    const cell = cells[index];
+    const existing = cell?.querySelector('.commentary-board-marker');
+    if (!color) {
+      existing?.remove();
+      return;
+    }
+    if (!cell) return;
+    const marker = existing ?? element('span', 'commentary-board-marker');
+    marker.dataset.color = color;
+    marker.setAttribute('aria-hidden', 'true');
+    if (!existing) cell.prepend(marker);
+  }
+
   const tokenSelector = shogi ? '.shogi-board-piece' : chess ? '.commentary-chess-piece' : '.commentary-stone';
   const motion = createReplayMotion({ game, frames: record.frames, grid, cells, trays, handOrder: record.handOrder, tokenSelector });
   let previous;
@@ -173,18 +188,29 @@ export function mountCommentaryBoard(root, record, { icons = false, onPick, piec
           cell.append(token);
         }
       }
-      if (record.study) {
-        grid.querySelectorAll('.commentary-study-mark').forEach(mark => mark.remove());
-        for (const { index, label, square, territory } of current.annotations ?? []) {
-          const mark = element('span', 'commentary-study-mark', label);
-          if (square) mark.classList.add('commentary-study-square');
-          if (territory) mark.dataset.territory = territory;
-          mark.setAttribute('aria-hidden', 'true');
+      if (!shogi && !chess) {
+        const dimmed = new Set(current.dimmed ?? []);
+        for (const [index, cell] of cells.entries()) {
+          cell.querySelector('.commentary-stone')?.classList.toggle('commentary-stone-dimmed', dimmed.has(index));
+        }
+        grid.querySelectorAll('.commentary-study-mark, .commentary-board-marker').forEach(mark => mark.remove());
+        for (const { index, label, square, territory, cross, backgroundMarker } of current.annotations ?? []) {
+          const text = cross ? '×' : label;
           const target = targets[index] ?? cells[index];
           const { file, rank } = coordinates(index);
           const color = current.board[index];
-          target.setAttribute('aria-label', `${file}${rank} ${color === 'B' ? '黒石' : color === 'W' ? '白石' : '空'}${label ? ` ${label}` : ''}${territory ? ` ${territory === 'W' ? '白' : '黒'}地の印` : ''}`);
-          cells[index].append(mark);
+          if (backgroundMarker) setBackgroundMarker(index, backgroundMarker);
+          if (text || square || territory) {
+            const mark = element('span', 'commentary-study-mark', text);
+            if (square) mark.classList.add('commentary-study-square');
+            if (territory) mark.dataset.territory = territory;
+            if (cross || text === '×') mark.classList.add('commentary-study-cross');
+            if (current.dimmed !== undefined) mark.dataset.dimmed = String(dimmed.has(index));
+            mark.setAttribute('aria-hidden', 'true');
+            if (color && (text || square)) mark.dataset.stone = color;
+            cells[index].append(mark);
+          }
+          target.setAttribute('aria-label', `${file}${rank} ${color === 'B' ? '黒石' : color === 'W' ? '白石' : '空'}${text ? ` ${text}` : ''}${territory ? ` ${territory === 'W' ? '白' : '黒'}地の印` : ''}${backgroundMarker ? ` ${markerNames[backgroundMarker]}マーカー` : ''}`);
         }
       }
       if (shogi) for (const side of ['-', '+']) {
@@ -210,7 +236,7 @@ export function mountCommentaryBoard(root, record, { icons = false, onPick, piec
     guideLines(current, point, location);
     passNotice?.(current.pass);
   }
-  return { frame, grid, cells, resolve, coordinates, selectPoint, show };
+  return { frame, grid, cells, resolve, coordinates, selectPoint, setBackgroundMarker, show };
 }
 
 export function ensureCommentaryBoardStyles() {

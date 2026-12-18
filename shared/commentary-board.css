@@ -85,7 +85,16 @@
 }
 .commentary-go-grid .go-point { position: relative; display: grid; place-items: center; }
 .commentary-shogi-square { position: relative; }
-.commentary-go-grid .go-point::before, .commentary-go-grid .go-point::after { content: ''; position: absolute; background: #5e472a; }
+.commentary-go-grid .go-point::before, .commentary-go-grid .go-point::after { content: ''; position: absolute; z-index: 1; background: #5e472a; }
+.commentary-board-marker { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.commentary-board-marker[data-color="pink"] { background: #f6a9c8d9; }
+.commentary-board-marker[data-color="yellow"] { background: #ffee85df; }
+.commentary-board-marker[data-color="lime"] { background: #b9e48cdc; }
+.commentary-board-marker[data-color="cyan"] { background: #a9e0eed9; }
+.go-edge-left.go-edge-top > .commentary-board-marker { border-top-left-radius: 5px; }
+.go-edge-right.go-edge-top > .commentary-board-marker { border-top-right-radius: 5px; }
+.go-edge-left.go-edge-bottom > .commentary-board-marker { border-bottom-left-radius: 5px; }
+.go-edge-right.go-edge-bottom > .commentary-board-marker { border-bottom-right-radius: 5px; }
 .commentary-go-grid .go-point::before { width: 100%; height: 1px; top: 50%; transform: translateY(-50%); }
 .commentary-go-grid .go-point::after { height: 100%; width: 1px; left: 50%; transform: translateX(-50%); }
 .commentary-go-grid .go-edge-left::before { left: 50%; width: 50%; }
@@ -165,6 +174,15 @@
   border-color: #3b3328;
   color: #fff;
 }
+.commentary-study-mark[data-territory="W"][data-dimmed="false"] { background: #fff; }
+.commentary-study-mark[data-territory="B"][data-dimmed="false"] { background: #21262c; }
+.commentary-stone.commentary-stone-dimmed { opacity: .5; }
+.commentary-study-mark[data-stone], .commentary-study-mark[data-stone][data-dimmed] { background: transparent; border: 0; }
+.commentary-study-mark[data-stone="B"] { color: #fff; text-shadow: 0 1px 2px #171915, 0 0 2px #171915; }
+.commentary-study-mark[data-stone="W"] { color: #171915; text-shadow: 0 1px 2px #fff, 0 0 2px #fff; }
+.commentary-study-mark.commentary-study-cross { font-size: clamp(.85rem, 3vw, 1.35rem); }
 .commentary-study-mark.commentary-study-square {
   border: 2px dashed #684523;
 }
+.commentary-study-mark.commentary-study-square[data-stone="B"] { border-color: #fff; }
+.commentary-study-mark.commentary-study-square[data-stone="W"] { border-color: #171915; }
