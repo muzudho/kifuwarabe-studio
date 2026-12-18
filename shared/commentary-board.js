@@ -157,13 +157,13 @@ export function mountCommentaryBoard(root, record, { icons = false, onPick, piec
       const playMotion = motion.prepare(step, animate);
       for (const [index, cell] of cells.entries()) {
         const code = current.board[index];
-        if (previous && code === previous.board[index]) continue;
         const chessCode = chess && code.toLowerCase();
         const chessWhite = chess && code !== chessCode;
         const label = code ? (shogi ? `${code[0] === '+' ? '先手' : '後手'} ${record.pieces[code.slice(1)]}`
           : chess ? `${chessWhite ? '白' : '黒'}の${record.pieces[chessCode]}` : code === 'B' ? '黒石' : '白石') : '空';
         const { file, rank } = coordinates(index);
         (targets[index] ?? cell).setAttribute('aria-label', `${file}${rank} ${label}`);
+        if (previous && code === previous.board[index]) continue;
         cell.querySelector(tokenSelector)?.remove();
         if (code) {
           const token = shogi ? piece(code) : chess
@@ -171,6 +171,20 @@ export function mountCommentaryBoard(root, record, { icons = false, onPick, piec
             : element('i', `commentary-stone stone-${code}`);
           token.setAttribute('aria-hidden', 'true');
           cell.append(token);
+        }
+      }
+      if (record.study) {
+        grid.querySelectorAll('.commentary-study-mark').forEach(mark => mark.remove());
+        for (const { index, label, square, territory } of current.annotations ?? []) {
+          const mark = element('span', 'commentary-study-mark', label);
+          if (square) mark.classList.add('commentary-study-square');
+          if (territory) mark.dataset.territory = territory;
+          mark.setAttribute('aria-hidden', 'true');
+          const target = targets[index] ?? cells[index];
+          const { file, rank } = coordinates(index);
+          const color = current.board[index];
+          target.setAttribute('aria-label', `${file}${rank} ${color === 'B' ? '黒石' : color === 'W' ? '白石' : '空'}${label ? ` ${label}` : ''}${territory ? ` ${territory === 'W' ? '白' : '黒'}地の印` : ''}`);
+          cells[index].append(mark);
         }
       }
       if (shogi) for (const side of ['-', '+']) {

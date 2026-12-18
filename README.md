@@ -34,6 +34,17 @@ python3 -m http.server 8000 --bind 127.0.0.1
 ./shogi/?kifu=./example.csa&commentary=./example.md&teme=1
 ```
 
+### SGF による研究ステップ
+
+囲碁・連珠では、着手 (`B`・`W`) を含まず、複数の配置や注釈のノードを持つ SGF を研究ステップとして再生できます。標準 SGF の `AB`・`AW`・`AE` で盤上の石を追加・除去し、`N` で各ステップに名前を付けます。配置は前のノードから引き継がれます。`LB`（ラベル）、`SQ`（正方形）、囲碁の `TB`・`TW`（地の印）は、そのノードの盤図に表示されます。
+
+```sgf
+(;GM[1]FF[4]SZ[9]N[候補を探す]AB[aa][ab]LB[bb:1]SQ[bb]
+;N[配置を変える]AW[bb]AE[ab])
+```
+
+画面のステップ番号は１から始まります。URL の `teme` と解説 Markdown の `game:` は従来どおり０から始まる局面インデックスです。例えば `teme=1` はステップ2を表示します。
+
 ## 既存のサイトに組み込む
 
 [Releases](https://github.com/muzudho/kifuwarabe-studio/releases) から使うバージョンの Source code (zip) をダウンロードして、静的ホストに解凍します。

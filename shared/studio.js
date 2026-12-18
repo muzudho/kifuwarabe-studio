@@ -56,7 +56,7 @@ export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle
           </ol>
           <p>同じサイトにファイルを置いた場合の例</p>
           <p><code>?kifu=${exampleRecord}&amp;commentary=./example.md&amp;teme=1</code></p>
-          <p><code>&amp;teme=4</code> を付けると４手目から開きます。<code>teme=0</code> は開始局面です。棋譜にない手数を指定した場合は、通常の初期局面を表示します。</p>
+          <p><code>&amp;teme=4</code> を付けると４手目から開きます。<code>teme=0</code> は開始局面です。棋譜にない手数を指定した場合は、通常の初期局面を表示します。SGF の研究ステップでは <code>teme=0</code> がステップ1です。</p>
           ${isShogi ? '<p>駒表示は <code>&amp;piece=shogi</code> で漢字、<code>&amp;piece=chess</code> でアイコンを指定できます。</p>' : ''}
           <p><a href="?${exampleParams.toString().replaceAll('&', '&amp;')}" target="_blank" rel="noopener">動く共有URLを見てみる</a></p>
           <p>閲覧用のURLに <code>&amp;mode=editor</code> を足すと、同じファイルを編集画面で開けます。ファイルのURLに <code>&amp;</code> や <code>#</code> がある場合は、値をURLエンコードしてください。</p>
@@ -106,7 +106,7 @@ export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle
         <section class="commentary-board-operation" id="board-operation" aria-labelledby="board-operation-title">
           <h3 id="board-operation-title">盤図操作 <span class="commentary-board-hint">（盤クリックでも可）</span></h3>
           <div class="commentary-coordinate-row">
-            <label class="commentary-field"><input id="passage-steps" type="text" inputmode="numeric" aria-label="手目"><span>手目</span></label>
+            <label class="commentary-field"><input id="passage-steps" type="text" inputmode="numeric" aria-label="手目"><span id="passage-step-label">手目</span></label>
             <label class="commentary-field"><input id="passage-file" type="text" maxlength="8"><span>筋</span></label>
             <label class="commentary-field"><input id="passage-rank" type="text" maxlength="8"><span>段</span></label>
           </div>
@@ -179,6 +179,14 @@ export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle
     return selected()?.at[0] ?? current;
   }
 
+  function displayStep(step) {
+    return step + (record.study ? 1 : 0);
+  }
+
+  function stepLinkText(step) {
+    return record.study ? `ステップ${displayStep(step)}` : `${step}手目`;
+  }
+
   function moveTo(step, motion) {
     if (current !== step) boardCopy.status.textContent = '';
     current = step;
@@ -201,7 +209,7 @@ export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle
       const piece = selected();
       const invalid = get('passage-steps').getAttribute('aria-invalid') === 'true';
       const target = piece?.kind === 'heading' ? '見出しのこの部分' : '本文';
-      button.textContent = `${target}の前に ${linkPly()} 手目リンクを挿入`;
+      button.textContent = `${target}の前に ${stepLinkText(linkPly())}リンクを挿入`;
       button.disabled = !piece || piece.kind === 'markdown' || invalid;
       const marker = get('mark-heading-step');
       const heading = commentaryHeading(model.pieces, pieceIndex);
@@ -263,7 +271,7 @@ export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle
     const badLocations = [...preview.querySelectorAll('[data-replay-file], [data-replay-rank]')]
       .some(node => !board.resolve(node.dataset.replayFile, node.dataset.replayRank));
     get('field-status').textContent = [
-      invalid.size && `棋譜の範囲外の手数があります（${[...invalid].join('、')}）。`,
+      invalid.size && `棋譜の範囲外の${record.study ? 'ステップ' : '手数'}があります（${[...invalid].map(displayStep).join('、')}）。`,
       badLocations && '盤にない筋または段を指定した解説があります。',
     ].filter(Boolean).join(' ');
     paint(reset);
@@ -301,6 +309,9 @@ export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle
   });
 
   function updateForm(focus = false) {
+    const stepLabel = record.study ? 'ステップ' : '手目';
+    get('passage-step-label').textContent = stepLabel;
+    get('passage-steps').setAttribute('aria-label', stepLabel);
     const piece = selected();
     const id = piece ? editorIds.get(piece) : endEditorId;
     get('insert-passage').textContent = `✏︎ #${id} の前に挿入`;
@@ -318,7 +329,7 @@ export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle
     get('passage-heading').checked = heading;
     get('passage-heading').disabled = !annotated;
     textField.value = piece.text;
-    get('passage-steps').value = piece.at.join(', ');
+    get('passage-steps').value = piece.at.map(displayStep).join(', ');
     get('passage-steps').removeAttribute('aria-invalid');
     get('passage-file').value = piece.file ?? '';
     get('passage-rank').value = piece.rank ?? '';
@@ -382,18 +393,19 @@ export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle
     piece.text = textField.value;
     const stepsField = get('passage-steps');
     const parts = stepsField.value.trim().split(/[\s,、]+/).filter(Boolean);
-    const validSteps = parts.every(step => /^\d+$/.test(step) && Number.isSafeInteger(Number(step)))
+    const firstStep = record.study ? 1 : 0;
+    const validSteps = parts.every(step => /^\d+$/.test(step) && Number.isSafeInteger(Number(step)) && Number(step) >= firstStep)
       && (piece.kind !== 'heading' || parts.length <= 1);
     stepsField.setAttribute('aria-invalid', String(!validSteps));
     if (validSteps && updateSteps) {
-      piece.at = [...new Set(parts.map(Number))];
+      piece.at = [...new Set(parts.map(step => Number(step) - firstStep))];
       if (!piece.at.includes(piece.keyframe)) delete piece.keyframe;
       // Keep the link while the editor briefly empties the field to replace its value.
       piece.linked ??= piece.jump != null;
       if (piece.linked) {
         piece.jump = piece.at[0];
-        if (piece.jump != null && /^[\d０-９]+手目$/u.test(piece.text)) {
-          textField.value = piece.text = `${piece.jump}手目`;
+        if (piece.jump != null && /^(?:[\d０-９]+手目|ステップ[\d０-９]+)$/u.test(piece.text)) {
+          textField.value = piece.text = stepLinkText(piece.jump);
         }
       }
     }
@@ -405,7 +417,7 @@ export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle
       if (valid) piece[axis] = value || undefined;
     }
     renderPreview(false, true);
-    if (!validSteps) get('field-status').textContent = '手数は０以上の整数で指定してください。見出しの各部分に指定できる手数は１つです。';
+    if (!validSteps) get('field-status').textContent = record.study ? 'ステップは１以上の整数で指定してください。見出しの各部分に指定できるステップは１つです。' : '手数は０以上の整数で指定してください。見出しの各部分に指定できる手数は１つです。';
   }
   textField.addEventListener('input', () => editPiece());
   get('passage-steps').addEventListener('input', () => editPiece(true));
@@ -429,7 +441,8 @@ export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle
       const key = JSON.stringify([at, file ?? '', rank ?? '']);
       if (used.has(key)) continue;
       used.add(key);
-      const label = `#${editorIds.get(piece)}  ${at.join('、') || '—'}手目・${file ?? '—'}筋・${rank ?? '—'}段`;
+      const stepLabel = at.length ? at.map(stepLinkText).join('、') : '—';
+      const label = `#${editorIds.get(piece)}  ${stepLabel}・${file ?? '—'}筋・${rank ?? '—'}段`;
       choices.push(new Option(label, String(index)));
     }
     const prompt = new Option(choices.length ? 'ほかの盤図指定を選ぶ' : 'ほかの盤図指定はまだありません', '');
@@ -440,7 +453,7 @@ export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle
   }
 
   function applyBoardOperation({ at = [], file, rank }) {
-    get('passage-steps').value = at.join(', ');
+    get('passage-steps').value = at.map(displayStep).join(', ');
     get('passage-file').value = file ?? '';
     get('passage-rank').value = rank ?? '';
     selectBoardPoint(file, rank);
@@ -464,7 +477,7 @@ export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle
     const original = selected();
     const jump = linkPly();
     if (!original.at.length) original.at = [jump];
-    const link = { ...original, text: `${jump}手目`, jump, linked: true };
+    const link = { ...original, text: stepLinkText(jump), jump, linked: true };
     delete link.keyframe;
     original.paragraphStart = false;
     if (original.kind === 'heading') original.continuesHeading = true;
@@ -516,8 +529,8 @@ export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle
       record = parseRecord(recordInput.value);
       pickedPoint = undefined;
       mountBoard();
-      renderPreview(true);
-      get('record-status').textContent = `${record.frames.length - 1}手の棋譜を読み込んだ。`;
+      refresh(false, true);
+      get('record-status').textContent = record.study ? `${record.frames.length}件の研究ステップを読み込んだ。` : `${record.frames.length - 1}手の棋譜を読み込んだ。`;
     } catch (error) {
       get('record-status').textContent = error.message;
     }

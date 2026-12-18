@@ -59,6 +59,10 @@ function sgfMainLine(source) {
 export function parseStoneSgf(source, game) {
   const nodes = sgfMainLine(source.replace(/^\uFEFF/, ''));
   const renju = game === 'renju';
+  const studyProperties = ['AB', 'AW', 'AE', 'N', 'LB', 'SQ', 'TB', 'TW'];
+  const hasStudyContent = node => studyProperties.some(property => node.has(property));
+  const study = nodes.every(node => !node.has('B') && !node.has('W'))
+    && nodes.slice(1).some(hasStudyContent);
   const gameId = nodes[0].get('GM')?.[0] || '1';
   if (renju ? gameId !== '4' : gameId !== '1') {
     throw Error(renju ? '連珠のSGF（GM[4]）を貼り付けてください。' : '囲碁のSGFを貼り付けてください。');
@@ -69,7 +73,7 @@ export function parseStoneSgf(source, game) {
   const files = [...(renju ? 'ABCDEFGHIJKLMNO' : 'ABCDEFGHJKLMNOPQRSTUVWXYZ')].slice(0, size);
   const ranks = Array.from({ length: size }, (_, index) => String(size - index));
   const board = Array(size * size).fill('');
-  const frames = [{ board: [...board], point: null, label: '開始局面' }];
+  const frames = study ? [] : [{ board: [...board], point: null, label: '開始局面' }];
   function point(value) {
     if (!/^[a-y]{2}$/.test(value)) throw Error(`SGFの座標「${value}」を読めません。`);
     const x = value.charCodeAt(0) - 97, y = value.charCodeAt(1) - 97;
@@ -94,6 +98,27 @@ export function parseStoneSgf(source, game) {
     return [index % size ? index - 1 : -1, index % size < size - 1 ? index + 1 : -1,
       index >= size ? index - size : -1, index < size * (size - 1) ? index + size : -1].filter(p => p >= 0);
   }
+  function annotations(node) {
+    const marks = new Map();
+    function mark(index, values) {
+      marks.set(index, { ...marks.get(index), ...values });
+    }
+    for (const value of node.get('LB') || []) {
+      const separator = value.indexOf(':');
+      if (separator < 0) throw Error('SGFのLBには座標とラベルを指定してください。');
+      mark(point(value.slice(0, separator)), { label: value.slice(separator + 1) });
+    }
+    for (const value of node.get('SQ') || []) {
+      for (const index of area(value)) mark(index, { square: true });
+    }
+    if (!renju) for (const [property, color] of [['TB', 'B'], ['TW', 'W']]) {
+      for (const value of node.get(property) || []) {
+        if (!value) continue;
+        for (const index of area(value)) mark(index, { territory: color });
+      }
+    }
+    return [...marks].map(([index, values]) => ({ index, ...values }));
+  }
   function group(start) {
     const stones = new Set([start]);
     let live = false;
@@ -109,6 +134,17 @@ export function parseStoneSgf(source, game) {
     }
     const black = node.get('B'), white = node.get('W');
     const move = black || white;
+    if (study) {
+      const title = node.get('N')?.[0]?.trim();
+      if (!frames.length || hasStudyContent(node)) {
+        frames.push({
+          board: [...board], point: null, annotations: annotations(node),
+          label: `ステップ${frames.length + 1}${title ? '　' + title : ''}`,
+        });
+        if (frames.length > maxMoves + 1) throw Error(`研究ステップは${maxMoves + 1}件まで読み込めます。`);
+      }
+      continue;
+    }
     if (!move) {
       frames.at(-1).board = [...board];
       continue;
@@ -139,5 +175,6 @@ export function parseStoneSgf(source, game) {
     frames.push(frame);
     if (frames.length > maxMoves + 1) throw Error(`着手は${maxMoves}手まで読み込めます。`);
   }
-  return { game, size, files, ranks, frames, names: { B: nodes[0].get('PB')?.[0], W: nodes[0].get('PW')?.[0] } };
+  return { game, size, files, ranks, frames, ...(study ? { study: true } : {}),
+    names: { B: nodes[0].get('PB')?.[0], W: nodes[0].get('PW')?.[0] } };
 }

@@ -139,3 +139,32 @@
 }
 .stone-B.go-dead::after { color: white; }
 .article-commentary-move { display: block; font-size: .9rem; font-weight: 700; }
+.commentary-study-mark {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 76%;
+  aspect-ratio: 1;
+  border-radius: 3px;
+  background: #d7aa6aad;
+  border: 1px solid #875b3b;
+  color: #59351d;
+  font-size: clamp(.58rem, 2vw, .95rem);
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+}
+.commentary-study-mark[data-territory="W"] {
+  background: #ffffffad;
+  border-color: #a39885;
+  color: #202d32;
+}
+.commentary-study-mark[data-territory="B"] {
+  background: #21262cad;
+  border-color: #3b3328;
+  color: #fff;
+}
+.commentary-study-mark.commentary-study-square {
+  border: 2px dashed #684523;
+}
