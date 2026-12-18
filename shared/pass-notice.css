@@ -1,4 +1,4 @@
-.commentary-pass-notice {
+:is(.commentary-pass-notice, .commentary-result-notice) {
   position: absolute;
   inset: 0;
   z-index: 4;
@@ -8,9 +8,9 @@
   container-type: inline-size;
 }
 
-.commentary-pass-notice[hidden] { display: none; }
+:is(.commentary-pass-notice, .commentary-result-notice)[hidden] { display: none; }
 
-.commentary-pass-notice > span {
+:is(.commentary-pass-notice, .commentary-result-notice) > span {
   color: #14242b;
   -webkit-text-stroke: 2px #fff7e8;
   paint-order: stroke fill;
@@ -22,7 +22,21 @@
   text-shadow: 0 1px 2px #172c3960;
 }
 
-.commentary-pass-notice[data-color="W"] > span {
+:is(.commentary-pass-notice, .commentary-result-notice)[data-color="W"] > span {
   color: #fff7e8;
   -webkit-text-stroke-color: #14242b;
+}
+
+.commentary-result-notice > span {
+  max-width: 95%;
+  font-size: clamp(.85rem, 11cqi, 2.75rem);
+  text-align: center;
+  line-height: 1.15;
+  white-space: normal;
+  opacity: .75;
+}
+
+.commentary-result-notice[data-color="neutral"] > span {
+  color: #883b28;
+  -webkit-text-stroke-color: #fff1cf;
 }

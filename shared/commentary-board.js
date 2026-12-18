@@ -1,6 +1,6 @@
 import { createReplayMotion } from './replay-motion.js';
 import { createBoardGuide, createReplayGuideLines } from './board-guide.js?v=replay-move-guide';
-import { createPassNotice } from './pass-notice.js';
+import { createPassNotice, createResultNotice } from './pass-notice.js';
 
 const chessGlyphs = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
 const markerNames = { pink: '桃色', yellow: '黄色', lime: '黄緑', cyan: '水色' };
@@ -113,6 +113,7 @@ export function mountCommentaryBoard(root, record, { icons = false, onPick, piec
   const guide = createBoardGuide({ cells, columns, files: fileLabels, ranks: rankLabels, crossLines: false });
   const guideLines = createReplayGuideLines(grid, { columns, rows, pieces: shogi || chess });
   const passNotice = !shogi && !chess ? createPassNotice(grid) : null;
+  const resultNotice = game !== 'go' ? createResultNotice(grid) : null;
 
   function piece(code) {
     const label = record.pieces[code.slice(1)];
@@ -190,8 +191,10 @@ export function mountCommentaryBoard(root, record, { icons = false, onPick, piec
       }
       if (!shogi && !chess) {
         const dimmed = new Set(current.dimmed ?? []);
+        const winningLine = new Set(current.winningLine ?? []);
         for (const [index, cell] of cells.entries()) {
           cell.querySelector('.commentary-stone')?.classList.toggle('commentary-stone-dimmed', dimmed.has(index));
+          if (renju) cell.classList.toggle('renju-winning-line', winningLine.has(index));
         }
         grid.querySelectorAll('.commentary-study-mark, .commentary-board-marker').forEach(mark => mark.remove());
         for (const { index, label, square, territory, cross, backgroundMarker } of current.annotations ?? []) {
@@ -234,7 +237,9 @@ export function mountCommentaryBoard(root, record, { icons = false, onPick, piec
     const point = location ? location.point : current.point ?? -1;
     guide(point, location);
     guideLines(current, point, location);
-    passNotice?.(current.pass);
+    const result = step === record.frames.length - 1 ? record.outcome : undefined;
+    resultNotice?.(shogi && icons && result?.englishText ? { ...result, text: result.englishText } : result);
+    passNotice?.(resultNotice && result ? undefined : current.pass);
   }
   return { frame, grid, cells, resolve, coordinates, selectPoint, setBackgroundMarker, show };
 }

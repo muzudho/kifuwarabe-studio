@@ -14,6 +14,23 @@ const shogiRanks = [...'一二三四五六七八九'];
 
 export const shogiBoardRecord = { game: 'shogi', size: 9, files: shogiFiles, ranks: shogiRanks, pieces: csaPieces, handOrder };
 
+function gameOutcome(end, turn) {
+  const win = side => ({ text: side === '+' ? '先手勝ち' : '後手勝ち', englishText: side === '+' ? 'Black Win' : 'White Win', color: side === '+' ? 'B' : 'W' });
+  const foul = side => ({ text: side === '+' ? '先手反則負け' : '後手反則負け', englishText: side === '+' ? 'Black Foul Loss' : 'White Foul Loss', color: side === '+' ? 'W' : 'B' });
+  switch (end) {
+    case '%TORYO': case '%TIME_UP': case '%TSUMI': return win(opponent(turn));
+    case '%KACHI': return win(turn);
+    case '%ILLEGAL_MOVE': return foul(turn);
+    case '%+ILLEGAL_ACTION': return foul('+');
+    case '%-ILLEGAL_ACTION': return foul('-');
+    case '%SENNICHITE': return { text: '千日手', englishText: 'Repetition Draw', color: 'neutral' };
+    case '%JISHOGI': case '%HIKIWAKE': return { text: '引き分け', englishText: 'Draw', color: 'neutral' };
+    case '%CHUDAN': return { text: '対局中断', englishText: 'Game Suspended', color: 'neutral' };
+    case '%ERROR': return { text: '対局不成立', englishText: 'No Contest', color: 'neutral' };
+    default: return undefined;
+  }
+}
+
 function standardShogi() {
   return [
     '-KY -KE -GI -KI -OU -KI -GI -KE -KY',
@@ -148,5 +165,5 @@ export function parseCsa(source) {
     }
   }
   start();
-  return { ...shogiBoardRecord, frames, names, end };
+  return { ...shogiBoardRecord, frames, names, end, outcome: gameOutcome(end, turn) };
 }

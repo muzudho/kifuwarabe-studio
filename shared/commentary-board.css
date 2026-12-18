@@ -88,7 +88,8 @@
 .commentary-go-grid .go-point::before, .commentary-go-grid .go-point::after { content: ''; position: absolute; z-index: 1; background: #5e472a; }
 .commentary-board-marker { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .commentary-board-marker[data-color="pink"] { background: #f6a9c8d9; }
-.commentary-board-marker[data-color="yellow"] { background: #ffee85df; }
+.commentary-board-marker[data-color="yellow"], .renju-winning-line { background: #ffee85df; }
+.renju-winning-line > .commentary-board-marker[data-color="yellow"] { background: transparent; }
 .commentary-board-marker[data-color="lime"] { background: #b9e48cdc; }
 .commentary-board-marker[data-color="cyan"] { background: #a9e0eed9; }
 .go-edge-left.go-edge-top > .commentary-board-marker { border-top-left-radius: 5px; }
@@ -107,6 +108,8 @@
 .stone-B { background: radial-gradient(circle at 34% 28%, #535550, #171915 62%); }
 .stone-W { background: radial-gradient(circle at 36% 28%, #fffefa, #ddd9cf 75%); border: 1px solid #938d81; }
 .commentary-go-grid .go-point.board-guide-destination { box-shadow: inset 0 0 0 2px #9e392b; border-radius: 50%; z-index: 2; }
+.commentary-go-grid .go-point.renju-winning-line.board-guide-destination { box-shadow: none; border-radius: 0; }
+.renju-winning-line.board-guide-destination .commentary-stone { outline: 2px solid #9e392b; outline-offset: 1px; }
 .commentary-moving-token { z-index: 5; pointer-events: none; }
 .commentary-hand { padding: .3rem .45rem; }
 .commentary-hand .shogi-hand-title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .76rem; }

@@ -222,8 +222,9 @@ export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle
     shareStatus.textContent = error.message;
     return { record: emptyRecord, notes: '# 棋譜の解説' };
   });
-  let record = parseRecord(sample.record);
-  let loadedRecord = sample.record;
+  recordInput.value = sample.record;
+  let loadedRecord = recordInput.value;
+  let record = parseRecord(loadedRecord);
   let model = readCommentary(sample.notes);
   let editorIds = new WeakMap();
   let nextEditorId = 1;
@@ -1008,12 +1009,15 @@ export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle
       shareStatus.textContent = '指定された棋譜と解説を読み込み中です。';
       try {
         const shared = await loadSharedCommentary(pageUrl);
-        const sharedRecord = parseRecord(shared.record);
+        // Textareas normalize CRLF and CR to LF. Parse exactly the text that
+        // will be used for editing, or an unchanged file looks modified.
+        const sharedText = shared.record.replace(/\r\n?/g, '\n');
+        const sharedRecord = parseRecord(sharedText);
         const sharedNotes = readCommentary(shared.notes);
         record = sharedRecord;
-        loadedRecord = shared.record;
+        loadedRecord = sharedText;
         setCommentary(sharedNotes);
-        recordInput.value = shared.record;
+        recordInput.value = sharedText;
         markdownInput.value = shared.notes;
         shareStatus.hidden = true;
       } catch (error) {

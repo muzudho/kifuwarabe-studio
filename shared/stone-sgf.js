@@ -4,6 +4,38 @@ const markerProperty = 'KFWBG';
 const markerColors = ['pink', 'yellow', 'lime', 'cyan'];
 const studyProperties = ['AB', 'AW', 'AE', 'N', 'LB', 'SQ', 'MA', 'DD', 'TB', 'TW', markerProperty];
 
+function renjuOutcome(result) {
+  const value = result?.trim().toUpperCase();
+  if (value?.startsWith('B+')) return { text: '黒勝ち', color: 'B' };
+  if (value?.startsWith('W+')) return { text: '白勝ち', color: 'W' };
+  if (value === '0' || value === 'DRAW') return { text: '引き分け', color: 'neutral' };
+  if (value === 'VOID') return { text: '対局不成立', color: 'neutral' };
+  return undefined;
+}
+
+function renjuWinningLine(frame, size, winner) {
+  const { board } = frame;
+  const at = (x, y) => x >= 0 && x < size && y >= 0 && y < size ? board[y * size + x] : undefined;
+  const winning = new Set();
+  for (const [index, stone] of board.entries()) {
+    if (stone !== winner) continue;
+    const x = index % size, y = Math.floor(index / size);
+    for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) {
+      // Only begin at the first stone of a maximal contiguous line.
+      if (at(x - dx, y - dy) === winner) continue;
+      const line = [];
+      let column = x, row = y;
+      while (at(column, row) === winner) {
+        line.push(row * size + column);
+        column += dx;
+        row += dy;
+      }
+      if (line.length === 5 || (winner === 'W' && line.length > 5)) line.forEach(point => winning.add(point));
+    }
+  }
+  return [...winning];
+}
+
 function sgfMainLine(source, includeVariations = false) {
   let cursor = 0;
   const nodes = [];
@@ -200,7 +232,11 @@ export function parseStoneSgf(source, game) {
     frames.push(frame);
     if (frames.length > maxMoves + 1) throw Error(`着手は${maxMoves}手まで読み込めます。`);
   }
-  return { game, size, files, ranks, frames, setupOnly, ...(study ? { study: true } : {}),
+  const outcome = renju && !study ? renjuOutcome(nodes.find(node => node.has('RE'))?.get('RE')?.[0]) : undefined;
+  if (outcome && ['B', 'W'].includes(outcome.color)) {
+    frames.at(-1).winningLine = renjuWinningLine(frames.at(-1), size, outcome.color);
+  }
+  return { game, size, files, ranks, frames, setupOnly, ...(study ? { study: true } : {}), outcome,
     names: { B: nodes[0].get('PB')?.[0], W: nodes[0].get('PW')?.[0] } };
 }
 
