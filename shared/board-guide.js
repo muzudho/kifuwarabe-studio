@@ -41,7 +41,7 @@ function svgElement(tag, attributes) {
   return node;
 }
 
-export function createReplayGuideLines(grid, { columns, rows, pieces }) {
+export function createReplayGuideLines(grid, { columns, rows, pieces, resizeTargets = [] }) {
   const overlay = svgElement('svg', {
     class: 'replay-guide-lines', 'aria-hidden': 'true', viewBox: `0 0 ${columns} ${rows}`,
     preserveAspectRatio: 'none',
@@ -52,14 +52,36 @@ export function createReplayGuideLines(grid, { columns, rows, pieces }) {
   grid.append(overlay);
 
   const valid = index => Number.isInteger(index) && index >= 0 && index < columns * rows;
-  return (frame, point, axes) => {
+  let redraw;
+  if (resizeTargets.length) {
+    const observer = new ResizeObserver(() => {
+      if (overlay.isConnected) redraw?.();
+      else observer.disconnect();
+    });
+    for (const target of [grid, ...resizeTargets]) observer.observe(target);
+  }
+
+  function draw(frame, point, axes, dropOrigin) {
     const lines = [];
     const arrows = [];
     if (pieces) {
       const { from, point: to } = frame;
-      if (valid(from) && valid(to) && from !== to) {
-        const x = from % columns + 0.5;
-        const y = Math.floor(from / columns) + 0.5;
+      let origin;
+      if (valid(from) && from !== to) {
+        origin = { x: from % columns + 0.5, y: Math.floor(from / columns) + 0.5 };
+      } else if (dropOrigin) {
+        // The slot remains in the tray even when the last piece of that kind was used.
+        const board = overlay.getBoundingClientRect();
+        const slot = dropOrigin.getBoundingClientRect();
+        if (board.width && board.height && slot.width && slot.height) {
+          origin = {
+            x: (slot.left + slot.width / 2 - board.left) / board.width * columns,
+            y: (slot.top + slot.height / 2 - board.top) / board.height * rows,
+          };
+        }
+      }
+      if (origin && valid(to)) {
+        const { x, y } = origin;
         const dx = to % columns + 0.5 - x;
         const dy = Math.floor(to / columns) + 0.5 - y;
         const length = Math.hypot(dx, dy);
@@ -80,5 +102,9 @@ export function createReplayGuideLines(grid, { columns, rows, pieces }) {
     }
     dashed.setAttribute('d', lines.join(' '));
     heads.setAttribute('d', arrows.join(' '));
+  }
+  return (frame, point, axes, dropOrigin) => {
+    redraw = () => draw(frame, point, axes, dropOrigin);
+    redraw();
   };
 }

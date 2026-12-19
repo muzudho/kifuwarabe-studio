@@ -111,7 +111,8 @@ export function mountCommentaryBoard(root, record, { icons = false, onPick, piec
   }
   root.replaceChildren(frame);
   const guide = createBoardGuide({ cells, columns, files: fileLabels, ranks: rankLabels, crossLines: false });
-  const guideLines = createReplayGuideLines(grid, { columns, rows, pieces: shogi || chess });
+  const guideLines = createReplayGuideLines(grid, { columns, rows, pieces: shogi || chess,
+    resizeTargets: shogi ? [frame, ...Object.values(trays)] : [] });
   const passNotice = !shogi && !chess ? createPassNotice(grid) : null;
   const resultNotice = game !== 'go' ? createResultNotice(grid) : null;
 
@@ -236,7 +237,16 @@ export function mountCommentaryBoard(root, record, { icons = false, onPick, piec
     }
     const point = location ? location.point : current.point ?? -1;
     guide(point, location);
-    guideLines(current, point, location);
+    let dropOrigin;
+    if (shogi && step > 0 && current.from == null && Number.isInteger(current.point)) {
+      const code = current.board[current.point];
+      const side = code?.[0];
+      const kind = code?.slice(1);
+      const formerCount = record.frames[step - 1].hands[side]?.[kind] ?? 0;
+      const remainingCount = current.hands[side]?.[kind] ?? 0;
+      if (formerCount > remainingCount) dropOrigin = trays[side]?.children[record.handOrder.indexOf(kind)];
+    }
+    guideLines(current, point, location, dropOrigin);
     const result = step === record.frames.length - 1 ? record.outcome : undefined;
     resultNotice?.(shogi && icons && result?.englishText ? { ...result, text: result.englishText } : result);
     passNotice?.(resultNotice && result ? undefined : current.pass);
