@@ -7,7 +7,7 @@ export function replayBoardHelp({ replay = true, copy = true, note } = {}) {
   summary.textContent = '盤図の使い方';
   const text = document.createElement('p');
   text.textContent = [
-    replay && '［◀］［▶］とシークバーで手を進めたり戻したりできます。［◆←］［→◆］で前後の注目局面へ移動します。',
+    replay && '［◀］［▶］とシークバーで手を進めたり戻したりできます。シークバーの下の長方形は解説の局面範囲です。押すとその範囲の先頭に移動します。［▰←］［→▰］で前後の範囲の先頭へ移動します。',
     copy && 'コピーボタンは表示中の盤図をMarkdown形式でコピーします。',
     note,
   ].filter(Boolean).join('');

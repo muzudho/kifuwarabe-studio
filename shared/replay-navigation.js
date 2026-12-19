@@ -112,11 +112,71 @@ function addReplayMarks(input, keyframes, seek, { track, labelFor }) {
   return marks;
 }
 
+function addReplaySegments(input, segments, seek, stepOffset) {
+  if (!segments.length) return [];
+  const wrapper = document.createElement('div');
+  wrapper.className = 'replay-seek';
+  input.before(wrapper);
+  const track = document.createElement('div');
+  track.className = 'replay-segments';
+  track.setAttribute('role', 'group');
+  track.setAttribute('aria-label', '解説の局面範囲');
+  wrapper.append(input, track);
+  const min = Number(input.min);
+  const length = Number(input.max) - min;
+  const marks = segments.map(({ start, end, label }) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'replay-segment';
+    button.dataset.start = String(start);
+    button.dataset.end = String(end);
+    const range = start === end ? String(start + stepOffset) : `${start + stepOffset}–${end + stepOffset}`;
+    const description = stepOffset ? `ステップ ${range}` : `${range}手目`;
+    button.title = label ? `${description} | ${label}` : description;
+    button.setAttribute('aria-label', button.title);
+    const text = document.createElement('span');
+    text.textContent = range;
+    button.append(text);
+    button.addEventListener('click', () => seek(start));
+    track.append(button);
+    return [start, end, button];
+  });
+  function layout() {
+    const width = track.clientWidth;
+    if (!width) return;
+    const lanes = [];
+    const minimumWidth = Math.min(36, width);
+    for (const [start, end, button] of marks) {
+      const from = length ? (start - min) / length * width : 0;
+      const to = length ? (end - min) / length * width : 0;
+      const size = Math.max(minimumWidth, to - from);
+      const left = Math.max(0, Math.min(width - size, (from + to - size) / 2));
+      const right = left + size;
+      let lane = lanes.findIndex(occupied => occupied + 4 <= left);
+      if (lane < 0) lane = lanes.length;
+      lanes[lane] = right;
+      button.style.left = `${left}px`;
+      button.style.width = `${size}px`;
+      button.style.setProperty('--lane', lane);
+      button.firstElementChild.hidden = size < button.firstElementChild.textContent.length * 6 + 6;
+    }
+    track.style.setProperty('--lane-count', lanes.length);
+  }
+  const observer = new ResizeObserver(() => {
+    if (track.isConnected) layout();
+    else observer.disconnect();
+  });
+  observer.observe(track);
+  layout();
+  return marks;
+}
+
 export function addReplayNavigation(input, previous, next, keyframes, markOptions = {}) {
   input.setAttribute('data-replay-slider', '');
   connectReplayLinks(input.closest('main'));
   const seek = step => seekReplay(input, step);
-  const marks = addReplayMarks(input, keyframes, seek, markOptions);
+  const segments = markOptions.segments;
+  const marks = segments ? addReplaySegments(input, segments, seek, markOptions.stepOffset ?? 0) : addReplayMarks(input, keyframes, seek, markOptions);
   let before, after;
   function jumpButton(text, label, position) {
     const button = document.createElement('button');
@@ -131,8 +191,8 @@ export function addReplayNavigation(input, previous, next, keyframes, markOption
     });
     return button;
   }
-  const first = jumpButton('◆←', '前の注目局面へ', () => before);
-  const last = jumpButton('→◆', '次の注目局面へ', () => after);
+  const first = jumpButton(segments ? '▰←' : '◆←', segments ? '前の解説範囲の先頭へ' : '前の注目局面へ', () => before);
+  const last = jumpButton(segments ? '→▰' : '→◆', segments ? '次の解説範囲の先頭へ' : '次の注目局面へ', () => after);
   const buttons = document.createElement('div');
   buttons.className = 'replay-navigation';
   previous.before(buttons);
@@ -144,7 +204,11 @@ export function addReplayNavigation(input, previous, next, keyframes, markOption
     after = keyframes.find(mark => mark > step);
     first.disabled = before === undefined;
     last.disabled = after === undefined;
-    for (const [ply, marker] of marks) marker.setAttribute('aria-current', ply === step ? 'step' : 'false');
+    if (segments) {
+      for (const [start, end, marker] of marks) marker.setAttribute('aria-current', start <= step && step <= end ? 'step' : 'false');
+    } else {
+      for (const [ply, marker] of marks) marker.setAttribute('aria-current', ply === step ? 'step' : 'false');
+    }
   }
   sync();
   input.addEventListener('input', sync);

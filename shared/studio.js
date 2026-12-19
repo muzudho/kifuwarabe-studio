@@ -1,10 +1,10 @@
 import { mountCommentaryBoard } from './commentary-board.js';
 import { connectPiecePreview } from './commentary-piece-preview.js';
-import { commentaryHeading, emptyPiece, headingNavigation, readCommentary, renderCommentary, replayKey, writeCommentary } from './commentary-markdown.js';
+import { emptyPiece, readCommentary, renderCommentary, replayKey, writeCommentary } from './commentary-markdown.js';
 import { decodeGameRecord, loadSharedCommentary, maxInput } from './commentary-shared-files.js';
 import { linkedPositionNotes, positionNotes } from './position-notes.js';
 import { seekReplay } from './replay-navigation.js';
-import { boardDiagram, mountReplayControls, replayMoveLabel, replayStart, showReplayFrame, viewerKeyframes } from './commentary-player.js';
+import { boardDiagram, mountReplayControls, replayMoveLabel, replayStart, showReplayFrame, viewerSegments } from './commentary-player.js';
 import { replayBoardCopy, replayBoardHelp } from './replay-board-tools.js';
 import { editStoneSgf, editStoneSgfMarker, exportStoneSgfGame, exportStoneSgfPosition } from './stone-sgf.js';
 
@@ -179,7 +179,6 @@ export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle
             <legend id="passage-legend">編集</legend>
             <div class="commentary-heading-options">
               <label class="commentary-heading-toggle"><input id="passage-heading" type="checkbox">見出しにする</label>
-              <label class="commentary-heading-toggle" id="mark-heading-option" hidden><input id="mark-heading-step" type="checkbox" disabled><span id="mark-heading-label">こっちを◆に変える</span></label>
             </div>
             <section class="commentary-board-operation" id="board-operation" aria-labelledby="board-operation-title">
               <h3 id="board-operation-title">盤図操作 <span class="commentary-board-hint">（盤クリックでも可）</span></h3>
@@ -237,7 +236,7 @@ export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle
   let slider;
   let notes = [];
   let activateNotes = () => {};
-  let keyframeSignature;
+  let segmentSignature;
   let panel = 'editor';
   let currentLabelType = 'number';
   const savedLabels = new Map();
@@ -297,15 +296,6 @@ export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle
       const target = piece?.kind === 'heading' ? '見出しのこの部分' : '本文';
       button.textContent = `${target}の前に ${stepLinkText(linkPly())}リンクを挿入`;
       button.disabled = !piece || piece.kind === 'markdown' || invalid;
-      const marker = get('mark-heading-step');
-      const heading = commentaryHeading(model.pieces, pieceIndex);
-      const { steps, keyframe } = headingNavigation(heading, record.frames.length - 1);
-      const candidate = piece?.at[0];
-      const available = steps.length > 1 && steps.includes(candidate);
-      get('mark-heading-option').hidden = !available;
-      marker.checked = available && candidate === keyframe;
-      marker.disabled = !available || invalid || marker.checked;
-      get('mark-heading-label').textContent = marker.checked ? '◆に設定済み' : 'こっちを◆に変える';
     }
     if (!reveal || !desktop.matches) return;
     const area = preview.getBoundingClientRect();
@@ -324,9 +314,9 @@ export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle
     : isChess ? 'コピーした盤図には、駒の配置と手番を表すFENも含まれます。'
     : 'コピーした盤図では x・o が黒石・白石、X・O が直前の着手、. が空点です。' }));
 
-  function rebuildNavigation(keyframes) {
+  function rebuildNavigation(segments) {
     ({ slider } = mountReplayControls(get('board-navigation'), { current, max: record.frames.length - 1,
-      marks: keyframes, labelFor: moveLabel, copy: boardCopy, onMove: moveTo }));
+      segments, stepOffset: record.study ? 1 : 0, labelFor: moveLabel, copy: boardCopy, onMove: moveTo }));
   }
 
   function renderPreview(reset = false, revealSelection = false, initialStep) {
@@ -338,15 +328,15 @@ export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle
     if (!reset) preview.scrollTop = scroll;
     notes = linkedPositionNotes(preview, replayKey);
     activateNotes = positionNotes(notes);
-    const keyframes = viewerKeyframes(model, record.frames.length - 1);
-    const signature = JSON.stringify([record.frames.length, keyframes, icons]);
+    const segments = viewerSegments(model.pieces, record.frames.length - 1);
+    const signature = JSON.stringify([record.frames.length, segments, icons]);
     if (reset) {
-      current = initialStep ?? keyframes[0] ?? 0;
+      current = initialStep ?? segments[0]?.start ?? 0;
       boardCopy.status.textContent = '';
     }
-    if (reset || keyframeSignature !== signature) {
-      keyframeSignature = signature;
-      rebuildNavigation(keyframes);
+    if (reset || segmentSignature !== signature) {
+      segmentSignature = signature;
+      rebuildNavigation(segments);
     }
     const invalid = new Set();
     for (const note of notes) for (const step of note.steps) if (step >= record.frames.length) invalid.add(step);
@@ -554,12 +544,6 @@ export async function mountStudio({ format, parseRecord, emptyRecord, pieceStyle
     event.target.value = '';
   });
   get('clear-board').addEventListener('click', () => applyBoardOperation({}));
-  get('mark-heading-step').addEventListener('change', () => {
-    const piece = selected();
-    for (const part of commentaryHeading(model.pieces, pieceIndex)) delete part.keyframe;
-    piece.keyframe = piece.at[0];
-    renderPreview(false, true);
-  });
   get('insert-link').addEventListener('click', () => {
     const original = selected();
     const jump = linkPly();

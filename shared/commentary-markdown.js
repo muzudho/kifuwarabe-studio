@@ -140,6 +140,28 @@ export function commentaryKeyframes(pieces, max) {
   return keyframes;
 }
 
+export function commentarySegments(pieces, max) {
+  const segments = [];
+  let section = [];
+  function finishSection() {
+    const steps = section.flatMap(piece => [...piece.at, piece.jump])
+      .filter(step => Number.isInteger(step) && step >= 0 && step <= max);
+    if (steps.length) {
+      const label = section.filter(piece => piece.kind === 'heading').map(piece => piece.text).join('').trim();
+      segments.push({ start: Math.min(...steps), end: Math.max(...steps), label });
+    }
+  }
+  for (const piece of pieces) {
+    if (piece.kind === 'heading' && !piece.continuesHeading) {
+      finishSection();
+      section = [];
+    }
+    section.push(piece);
+  }
+  finishSection();
+  return segments.sort((a, b) => a.start - b.start || a.end - b.end);
+}
+
 function writePiece(piece) {
   let text = piece.text.replaceAll('<', '&lt;');
   const singleLine = piece.at.length || piece.jump != null || piece.file || piece.rank;

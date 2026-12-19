@@ -1,5 +1,6 @@
 import { addReplayNavigation, replayKeyframes, seekReplay } from './replay-navigation.js';
 import { commentaryKeyframes } from './commentary-markdown.js';
+export { commentarySegments as viewerSegments } from './commentary-markdown.js';
 
 function formatClockTime(seconds) {
   const minutes = Math.floor(seconds / 60);
@@ -43,7 +44,7 @@ export function showReplayFrame(board, notes, current, link, motion) {
   board.show(current, marked && board.resolve(marked.dataset.replayFile, marked.dataset.replayRank), motion);
 }
 
-export function mountReplayControls(root, { current, max, marks, labelFor, copy, onMove }) {
+export function mountReplayControls(root, { current, max, marks = [], segments, stepOffset, labelFor, copy, onMove }) {
   const slider = document.createElement('input');
   slider.type = 'range';
   slider.min = '0';
@@ -62,7 +63,8 @@ export function mountReplayControls(root, { current, max, marks, labelFor, copy,
   });
   const [back, forward] = buttons;
   root.replaceChildren(...buttons, slider, copy.button, copy.status);
-  const refreshMarks = addReplayNavigation(slider, back, forward, marks, { labelFor });
+  const keyframes = segments ? segments.map(segment => segment.start) : marks;
+  const refreshMarks = addReplayNavigation(slider, back, forward, keyframes, { labelFor, segments, stepOffset });
   const sync = () => {
     back.disabled = Number(slider.value) === 0;
     forward.disabled = Number(slider.value) === max;
