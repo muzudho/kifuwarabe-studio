@@ -1,0 +1,4 @@
+/_framework/*.br
+/_framework/*.gz
+/engine/bin/
+/engine/obj/

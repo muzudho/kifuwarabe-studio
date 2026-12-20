@@ -1,0 +1,12 @@
+<Project>
+  <ItemGroup>
+    <Compile Include="$(EngineRoot)/KifuwarabeShogiMaple/Position.cs" Link="Engines/Maple/Position.cs" />
+    <Compile Include="$(EngineRoot)/KifuwarabeShogiMaple/AvoidPolicy.cs" Link="Engines/Maple/AvoidPolicy.cs" />
+    <Compile Include="$(EngineRoot)/KifuwarabeChessBlik/Position.cs" Link="Engines/Blik/Position.cs" />
+    <Compile Include="$(EngineRoot)/OasisRenju/OasisRenju.Rules/Position.cs" Link="Engines/Silicone/Position.cs" />
+    <Compile Include="$(EngineRoot)/KifuwarabeGoPolypropylene/KifuwarabeGoPolypropylene/Board.cs" Link="Engines/Polypropylene/Board.cs" />
+    <Compile Include="$(EngineRoot)/KifuwarabeGoPolypropylene/KifuwarabeGoPolypropylene/BattleLessons.cs" Link="Engines/Polypropylene/BattleLessons.cs" />
+    <Compile Include="$(EngineRoot)/KifuwarabeGoPolypropylene/KifuwarabeGoPolypropylene/ResearchSettings.cs" Link="Engines/Polypropylene/ResearchSettings.cs" />
+    <Compile Include="$(EngineRoot)/KifuwarabeGoPolypropylene/src/Domain/**/*.cs" LinkBase="Engines/Polypropylene/Domain" />
+  </ItemGroup>
+</Project>

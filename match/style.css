@@ -1,0 +1,87 @@
+:root {
+  color-scheme: light;
+  font-family: "Yu Gothic UI", "Hiragino Sans", system-ui, sans-serif;
+  color: #213936;
+  background: #f5f3ea;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+a { color: #16634f; text-underline-offset: .18em; }
+button, select, input { font: inherit; }
+button, select { min-height: 2.65rem; border: 1px solid #b2bfb0; border-radius: .55rem; background: #fafcf6; color: #214239; padding: .45rem .85rem; }
+button { cursor: pointer; }
+button:hover:not(:disabled), button:focus-visible { background: #e5efe5; border-color: #2b795e; }
+button:disabled { opacity: .5; cursor: default; }
+.practice-wrap { width: min(100% - 2rem, 72rem); margin-inline: auto; }
+.practice-main { padding-block: 1.65rem 3.5rem; }
+.practice-page-title { font-size: clamp(1.7rem, 4vw, 2.5rem); margin: 0 0 .6rem; color: #194c40; letter-spacing: .025em; }
+.practice-intro { margin: 0 0 1.8rem; line-height: 1.65; }
+.practice-lobby { max-width: 54rem; margin: auto; }
+.practice-lobby-form { display: grid; gap: 1.65rem; }
+.practice-lobby-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.practice-lobby-form legend { font-size: 1.2rem; font-weight: 700; padding: 0 0 .7rem; color: #194c40; }
+.practice-game-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .65rem; }
+.practice-game-card, .practice-character-card, .practice-side-grid label {
+  cursor: pointer; border: 1px solid #d0d2c3; border-radius: .8rem; background: #fffcf5;
+  padding: .7rem; display: flex; align-items: center; gap: .65rem; min-width: 0;
+}
+.practice-game-card:has(:checked), .practice-character-card:has(:checked), .practice-side-grid label:has(:checked) {
+  border-color: #24765f; box-shadow: inset 0 0 0 2px #24765f; background: #eaf4e9;
+}
+.practice-game-card span { font-weight: 700; }
+.practice-game-card img { flex: 0 0 2.75rem; width: 2.75rem; height: 2.75rem; object-fit: contain; }
+.practice-character-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .85rem; }
+.practice-character-card { align-items: center; min-height: 10rem; }
+.practice-character-card img, .practice-player img { border-radius: .55rem; width: 7.5rem; max-width: 40%; height: auto; aspect-ratio: 5/7; object-fit: cover; }
+.practice-character-card strong { display: block; font-size: 1.2rem; margin-bottom: .45rem; color: #473b29; }
+.practice-character-card span { font-size: .95rem; line-height: 1.5; display: block; }
+.practice-side-grid { display: flex; flex-wrap: wrap; gap: .65rem; }
+.practice-board-size { display: flex; gap: .75rem; align-items: center; margin-top: .8rem; }
+.practice-primary { justify-self: start; background: #216c55; color: white; border-color: #216c55; font-weight: 700; min-width: 15rem; padding: .7rem 1.4rem; }
+.practice-primary:hover:not(:disabled), .practice-primary:focus-visible { background: #155842; color: #fff; }
+.practice-match-layout { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(15rem, 1fr); gap: clamp(1rem, 3vw, 2.25rem); align-items: start; }
+.practice-board-panel, .practice-match-sidebar { min-width: 0; }
+.practice-board-panel { border: 1px solid #d9d7c8; background: #fffcf3; border-radius: .95rem; padding: clamp(.7rem, 2vw, 1.4rem); }
+.practice-board { min-height: 17rem; display: grid; place-items: center; }
+.practice-board .commentary-go-frame { width: min(100%, 37rem); }
+.practice-board .shogi-board-frame { max-width: 100%; }
+.practice-board .commentary-board-target { position: absolute; inset: 0; z-index: 3; min-height: 0; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: pointer; }
+.practice-board .commentary-board-target:hover:not(:disabled) { background: transparent; }
+.practice-board .commentary-board-target:focus-visible { outline: 2px dashed #176a52; outline-offset: -3px; }
+.practice-board .practice-selected-source { box-shadow: inset 0 0 0 3px #177b62; }
+.practice-board .practice-legal-target { box-shadow: inset 0 0 0 2px #277f69; }
+.practice-board .practice-hand-available { cursor: pointer; border-radius: .2rem; outline: 1px dashed #277f69; }
+.practice-board .practice-hand-selected { outline: 3px solid #177b62; }
+.practice-controls, .practice-promotion, .practice-drops, .practice-actions { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; justify-content: center; margin-top: .9rem; }
+.practice-player { display: flex; align-items: center; gap: 1rem; border-radius: .8rem; background: #fffcf3; border: 1px solid #d9d7c8; padding: .9rem; margin-bottom: .7rem; }
+.practice-player span { font-size: .8rem; color: #506e60; }
+.practice-player h2 { margin: .2rem 0 .35rem; color: #214239; font-size: 1.26rem; }
+.practice-player p { margin: 0 0 .35rem; line-height: 1.45; }
+.practice-player small { color: #506e60; }
+.practice-human { border-left: 4px solid #43846d; }
+.practice-status { padding: .85rem 1rem; background: #e3efe5; border-radius: .55rem; color: #194c40; font-weight: 700; line-height: 1.5; }
+.practice-error { background: #f8e5dc; padding: .75rem; color: #773821; border-radius: .45rem; overflow-wrap: anywhere; }
+.practice-rules { color: #52665b; font-size: .9rem; line-height: 1.65; }
+.practice-actions { justify-content: flex-start; }
+.practice-nav { display: flex; align-items: center; gap: .8rem; }
+.practice-nav .brand { display: inline-flex; align-items: center; text-decoration: none; gap: .6rem; font-weight: 700; color: inherit; }
+.practice-nav .brand-mark { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; color: white; background: #18604d; border-radius: .55rem; font-size: 1.5rem; }
+.practice-nav small { display: block; font-size: .65rem; letter-spacing: .14em; }
+.practice-header, .practice-footer { padding-block: 1rem; }
+.practice-header { border-bottom: 1px solid #98b2a1; }
+.practice-footer { border-top: 1px solid #98b2a1; }
+@media (max-width: 760px) {
+  .practice-match-layout { grid-template-columns: 1fr; }
+  .practice-game-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 440px) {
+  .practice-character-grid { grid-template-columns: 1fr; }
+  .practice-wrap { width: min(100% - 1rem, 72rem); }
+}
+@media (orientation: landscape) and (max-height: 530px) {
+  .practice-match-layout { grid-template-columns: minmax(0, 1.6fr) minmax(13rem, 1fr); }
+  .practice-board .commentary-go-frame, .practice-board .shogi-board-frame { width: min(100%, 72dvh); }
+  .practice-board { min-height: 0; }
+  .practice-player img { width: 4rem; }
+}

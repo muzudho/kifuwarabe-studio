@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Library</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PublishTrimmed>true</PublishTrimmed>
+    <AssemblyName>KifuwarabePractice</AssemblyName>
+    <EngineRoot Condition="'$(EngineRoot)' == ''">$(MSBuildProjectDirectory)/../../..</EngineRoot>
+  </PropertyGroup>
+  <Import Project="EngineSources.props" />
+</Project>
