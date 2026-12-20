@@ -1,4 +1,4 @@
-import { dotnet } from './_framework/dotnet.js';
+import { dotnet } from './_framework/dotnet.js?v=20261220-chess960';
 
 const runtime = dotnet.create().then(async ({ getAssemblyExports, getConfig }) => {
   const exports = await getAssemblyExports(getConfig().mainAssemblyName);
@@ -11,7 +11,7 @@ self.addEventListener('message', async ({ data }) => {
   const { id, command, args = [] } = data;
   try {
     const engine = await runtime;
-    const method = { start: engine.Start, play: engine.Play, think: engine.Think, resign: engine.Resign }[command];
+    const method = { start: engine.StartWithVariant, play: engine.Play, think: engine.Think, resign: engine.Resign, adjudicate: engine.Adjudicate }[command];
     if (!method) throw new Error('対局コマンドが不明です。');
     self.postMessage({ id, state: JSON.parse(method(...args)) });
   } catch (error) {

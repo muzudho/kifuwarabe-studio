@@ -1,4 +1,5 @@
 import { Chess } from './vendor/chess-1.4.0.js';
+import { isChess960Pgn, parseChess960Pgn } from './chess960.js';
 
 const files = [...'abcdefgh'];
 const ranks = [...'87654321'];
@@ -20,23 +21,30 @@ function frame(fen, label, move) {
     .flatMap(token => /^[1-8]$/.test(token) ? Array(Number(token)).fill('') : [token]);
   const kingSide = move?.flags.includes('k');
   const queenSide = move?.flags.includes('q');
-  const rook = kingSide || queenSide
+  const rook = move?.rook ?? (kingSide || queenSide
     ? { from: point((kingSide ? 'h' : 'a') + move.from[1]), to: point((kingSide ? 'f' : 'd') + move.from[1]) }
-    : undefined;
+    : undefined);
+  // If the king remains on its square, guide and animate the moving rook.
+  if (rook && move.from === move.to) return { board, fen, label, point:rook.to, from:rook.from };
   return { board, fen, label, point: move ? point(move.to) : null, from: move ? point(move.from) : null, rook };
 }
 
 export function parseChessPgn(source) {
-  const chess = new Chess();
+  const text = source.replace(/^\uFEFF/, '').trim();
+  let moves, headers, initial;
   try {
-    chess.loadPgn(source.replace(/^\uFEFF/, '').trim());
+    if (isChess960Pgn(text)) ({moves,headers,initial} = parseChess960Pgn(text));
+    else {
+      const chess = new Chess();
+      chess.loadPgn(text);
+      moves = chess.history({ verbose: true });
+      headers = chess.getHeaders();
+      initial = moves[0]?.before ?? chess.fen();
+    }
   } catch (error) {
     throw Error(`PGNを読み込めませんでした。 ${error.message}`);
   }
-  const moves = chess.history({ verbose: true });
   if (moves.length > 2000) throw Error('着手は2000手まで読み込めます。');
-  const headers = chess.getHeaders();
-  const initial = moves[0]?.before ?? chess.fen();
   const frames = [frame(initial, '開始局面')];
   for (const [index, move] of moves.entries()) {
     const number = move.before.split(' ').at(-1);

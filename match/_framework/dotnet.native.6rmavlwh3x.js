@@ -44,11 +44,11 @@ if (ENVIRONMENT_IS_NODE) {
 
 // --pre-jses are emitted after the Module integration code, so that they can
 // refer to Module (if they choose; they can also define Module)
-// include: D:\github.com\muzudho\warabenture\.deploy\practice-dotnet\packs\Microsoft.NETCore.App.Runtime.Mono.browser-wasm\11.0.1\runtimes\browser-wasm\native\src\es6\dotnet.es6.pre.js
+// include: C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Runtime.Mono.browser-wasm\11.0.1\runtimes\browser-wasm\native\src\es6\dotnet.es6.pre.js
 if (_nativeModuleLoaded) throw new Error("Native module already loaded");
 _nativeModuleLoaded = true;
 createDotnetRuntime = Module = moduleArg(Module);
-// end include: D:\github.com\muzudho\warabenture\.deploy\practice-dotnet\packs\Microsoft.NETCore.App.Runtime.Mono.browser-wasm\11.0.1\runtimes\browser-wasm\native\src\es6\dotnet.es6.pre.js
+// end include: C:\Program Files\dotnet\packs\Microsoft.NETCore.App.Runtime.Mono.browser-wasm\11.0.1\runtimes\browser-wasm\native\src\es6\dotnet.es6.pre.js
 
 
 var programArgs = [];

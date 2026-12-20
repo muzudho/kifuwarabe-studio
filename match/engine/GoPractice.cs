@@ -2,7 +2,10 @@ namespace KifuwarabeGoPolypropylene.ThinkEngine;
 
 public sealed partial class Board
 {
-    internal bool PracticeCanPlay(int color, int point) => Copy().Play(color, point, false);
+    internal bool PracticeCanPlay(int color, int point) => IsLegalBeginnerMove(color, point);
+
+    internal AdjudicationReport PracticeAdjudicate(TimeSpan budget) =>
+        Copy().AdjudicateSgf(budget, AdjudicationRules.Chinese, includeClosedEyeRetrograde: true);
 
     internal bool PracticeCaptures(int color, int point)
     {
